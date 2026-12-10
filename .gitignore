@@ -1,15 +1,1 @@
-# artefacts locaux
-# artefacts de démo volontairement commités (216K, site fonctionnel out-of-the-box)
-# games/ généré à chaud reste possible — ne pas commiter les gros volumes
-__pycache__/
-*.pyc
-.pytest_cache/
-*.egg-info/
-dist/
-build/
-
-
-# site statique généré par scripts/export_site.py (Netlify build)
-site/
-.DS_Store
-*.DS_Store
+[object Object]
