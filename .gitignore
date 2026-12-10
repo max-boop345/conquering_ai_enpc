@@ -16,3 +16,6 @@ site/
 
 # outillage skill superdesign (local)
 .superdesign/
+
+# gros logs de parties de démo (10 Mo) : non commités, reproductibles par seed (voir games/README_demo.md)
+games/game-*-30x16.jsonl
