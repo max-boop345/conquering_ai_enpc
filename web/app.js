@@ -1,1 +1,998 @@
-[object Object]
+/* Démineur local — application (JS pur, aucun bundler, aucune ressource distante).
+ *
+ * Structure : fonctions pures d'abord (testables sans DOM), puis initialisation
+ * de l'interface sous garde `typeof document`. */
+
+"use strict";
+
+/* ============ fonctions pures (testables, W05) ============ */
+
+/* Rendu d'une case depuis sa description JSON (état visible uniquement). */
+function cellHtml(cell, x, y) {
+  if (cell.state === "flagged") {
+    return '<div class="case drapeau" data-x="' + x + '" data-y="' + y + '">F</div>';
+  }
+  if (cell.state === "revealed") {
+    var n = cell.adjacent_mines;
+    var classe = n === 0 ? "" : " n" + n;
+    var texte = n === 0 ? "" : String(n);
+    return '<div class="case révélée' + classe + '" data-x="' + x + '" data-y="' + y + '">' +
+      texte + "</div>";
+  }
+  return '<div class="case cachée" data-x="' + x + '" data-y="' + y + '"></div>';
+}
+
+/* Rendu de la grille complète depuis une vue JSON (format A15/W03).
+ * `mines` (optionnel) : liste [x,y] exposée uniquement sur une partie
+ * terminée — rend les bombes visibles. */
+function gridHtml(viewJson, mines) {
+  var bombes = {};
+  (mines || []).forEach(function (m) {
+    bombes[m[0] + "," + m[1]] = true;
+  });
+  var lignes = [];
+  for (var y = 0; y < viewJson.height; y++) {
+    for (var x = 0; x < viewJson.width; x++) {
+      if (bombes[x + "," + y]) {
+        lignes.push('<div class="case minée" data-x="' + x + '" data-y="' + y +
+          '">B</div>');
+        continue;
+      }
+      lignes.push(cellHtml(viewJson.grid[y][x], x, y));
+    }
+  }
+  /* la taille des cases vient de la variable CSS --cell (scalée par --echelle
+   * en mode démo) : aucun px en dur ici, la grille reste responsive */
+  return '<div class="grille" style="grid-template-columns: repeat(' +
+    viewJson.width + ', var(--cell))">' + lignes.join("") + "</div>";
+}
+
+/* Bandeau de fin de partie posé sur une grille (W14).
+ * "lost" → rouge, "won" → vert, "playing" → rien. */
+function overlayBadge(state) {
+  if (state === "lost") return '<div class="bandeau perdu">Perdu</div>';
+  if (state === "won") return '<div class="bandeau gagné">Gagné</div>';
+  return "";
+}
+
+/* Mines à afficher au coup final d'une partie terminée (replay) :
+ * uniquement au dernier coup, uniquement si l'artefact les archive. */
+function bombesFinDePartie(result, coup, total) {
+  if (!result || coup < total - 1) return null;
+  if (result.state !== "won" && result.state !== "lost") return null;
+  return result.mines || null;
+}
+
+/* Cran de heatmap (W08, refonte §3.3) : 3 niveaux discrets au lieu du dégradé
+ * continu clampe à 0.5. On renvoie la classe CSS du cran (h-low / h-mid /
+ * h-high) : la couleur vient des tokens --h-* (remappés par body.daltonien)
+ * et le cran haut porte des hachures. 50 %, 80 % et 100 % partagent le même
+ * cran — c'est le % affiché (heatText) qui fait la différence. */
+function heatColor(p) {
+  var v = Math.min(Math.max(p || 0, 0), 1);
+  if (v <= 0.10) return "h-low";
+  if (v <= 0.35) return "h-mid";
+  return "h-high";
+}
+
+/* Texte de heatmap : pourcentage toujours affiché (0 % y compris) —
+ * heatmap honnête ; seule l'absence de donnée laisse la case vide. */
+function heatText(p) {
+  if (p === null || p === undefined) return "";
+  return Math.round(Math.min(Math.max(p, 0), 1) * 100) + "%";
+}
+
+/* Résumé d'un événement B10 pour le panneau de justification (W07). */
+function eventSummary(event) {
+  if (!event) return "—";
+  var a = event.action;
+  var cible = a.x !== undefined ? "(" + a.x + "," + a.y + ")" : (a.reason || "");
+  return "#" + String(event.move).padStart(3, "0") + " " + a.kind + cible +
+    " — " + (event.justification || "—") + " [" + event.result + "]";
+}
+
+/* Échappement HTML minimal pour les textes issus des artefacts. */
+function escapeHtml(texte) {
+  return String(texte).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* Message d'erreur affichable (correctif bug live) : un rejet de promesse
+ * peut être autre chose qu'une Error — on extrait .message ou la chaîne
+ * brute, jamais la concaténation d'un objet qui afficherait
+ * « [object Object] ». */
+function messageErreur(err) {
+  if (typeof err === "string") return err;
+  if (err && typeof err.message === "string") return err.message;
+  return "erreur inconnue";
+}
+
+/* Champ d'artefact affiché tel quel : un objet inattendu est sérialisé en
+ * JSON lisible plutôt qu'en « [object Object] » (défense en profondeur du
+ * correctif bug live — les affichages concatènent toujours du texte). */
+function texteSûr(v) {
+  if (v !== null && v !== undefined && typeof v === "object") {
+    try { return JSON.stringify(v); } catch (e) { return ""; }
+  }
+  return String(v);
+}
+
+/* Mapping des codes de règles -> libellé + définition en français,
+ * d'après docs/classic_solver.md (R16). */
+var REGLES_FR = {
+  R01: { libellé: "Extraction des contraintes",
+         définition: "chaque case révélée de nombre n impose : exactement n − drapeaux mines parmi ses voisines cachées." },
+  R02: { libellé: "Single-point",
+         définition: "si k = 0, toutes les voisines cachées sont sûres ; si k = |S|, ce sont toutes des mines." },
+  R03: { libellé: "Sous-ensembles (motifs 1-2-1, 1-2-2-1)",
+         définition: "si C1 ⊆ C2, alors C2 − C1 contient exactement k2 − k1 mines." },
+  R04: { libellé: "Intersection croisée",
+         définition: "les mines déjà identifiées sont retranchées des contraintes, ce qui peut rendre sûres des cases ailleurs." },
+  R05: { libellé: "Énumération CSP par composante",
+         définition: "toutes les configurations de mines de chaque composante connexe sont énumérées (exhaustif)." },
+  R06: { libellé: "Classification CSP",
+         définition: "une case minée dans toutes les solutions est une mine certaine ; minée dans aucune, c'est un coup sûr." },
+  R07: { libellé: "Probabilités exactes",
+         définition: "la probabilité de mine de chaque case est calculée par combinatoire sur toutes les configurations." },
+  R08: { libellé: "Coup sûr d'abord",
+         définition: "révéler une case jamais-mine en priorité, sinon poser un drapeau sur une mine certaine." },
+  R09: { libellé: "Devinette optimale",
+         définition: "quand aucune certitude n'existe, révéler la case de probabilité de mine minimale." },
+  R12: { libellé: "Configuration impossible",
+         définition: "le CSP n'a aucune solution : bug moteur ou vue corrompue, abandon explicite." },
+  R17: { libellé: "Repli d'énumération",
+         définition: "composante trop grande : sous-contraintes, sinon règles R02–R04 seules et probabilité uniforme." },
+};
+
+/* Panneau de justification lisible : 2-3 lignes en français
+ * (action / règle + définition / conséquence). Remplace le format brut
+ * "#003 reveal(4,5) — R03: → (4,5) sûr [ok]" dans l'interface. */
+function justificationHtml(event) {
+  if (!event) return "—";
+  var a = event.action || {};
+  var verbes = { reveal: "Révéler la case", flag: "Poser un drapeau sur la case",
+                 unflag: "Retirer le drapeau de la case", give_up: "Abandonner" };
+  var verbe = verbes[a.kind] || a.kind || "Action";
+  var cible = a.x !== undefined ? " (" + a.x + ", " + a.y + ")"
+                                : (a.reason ? " : " + escapeHtml(a.reason) : "");
+  var ligneAction = '<div class="j-action">' +
+    '<svg class="icône" aria-hidden="true"><use href="#i-cible"/></svg>' +
+    "<span>Coup n°" + event.move + " — " + verbe + cible + "</span></div>";
+  /* la règle : code Rxx extrait de la justification brute + libellé/définition */
+  var brut = event.justification || "";
+  var m = brut.match(/R\d+/);
+  var ligneRègle;
+  if (m && REGLES_FR[m[0]]) {
+    var r = REGLES_FR[m[0]];
+    var détail = brut.slice(m.index + m[0].length).replace(/^[:\s—-]+/, "");
+    ligneRègle = '<div class="j-règle"><span class="j-code">' + m[0] + "</span>" +
+      "<strong>" + r.libellé + "</strong>" +
+      '<span class="j-def">' + r.définition +
+      (détail ? " Ici : " + escapeHtml(détail) : "") + "</span></div>";
+  } else if (brut) {
+    ligneRègle = '<div class="j-règle"><strong>Devine (aucune règle certaine)</strong>' +
+      '<span class="j-def">' + escapeHtml(brut) + "</span></div>";
+  } else {
+    ligneRègle = '<div class="j-règle"><strong>Devine (aucune règle certaine)</strong>' +
+      '<span class="j-def">aucune règle ne s\'applique : la case la moins risquée est choisie.</span></div>';
+  }
+  /* la conséquence : état de la partie après le coup */
+  var étatVue = event.view_after && event.view_after.state;
+  var conséquence;
+  if (a.kind === "flag") conséquence = "Drapeau posé — la partie continue.";
+  else if (a.kind === "unflag") conséquence = "Drapeau retiré — la partie continue.";
+  else if (a.kind === "give_up") conséquence = "Abandon — " + (a.reason ? escapeHtml(a.reason) : "fin de partie.");
+  else if (étatVue === "lost") conséquence = "Mine touchée — partie perdue.";
+  else if (étatVue === "won") conséquence = "Toutes les cases sûres révélées — partie gagnée !";
+  else conséquence = "Coup accepté — la partie continue.";
+  /* la conséquence : état de la partie après le coup — check verte ou
+   * croix rouge selon que le coup a fait perdre la partie (refonte §3.2) */
+  var négatif = a.kind === "give_up" || étatVue === "lost";
+  return ligneAction + ligneRègle +
+    '<div class="j-conséquence' + (négatif ? " négatif" : "") + '">' +
+    '<svg class="icône" aria-hidden="true"><use href="' +
+    (négatif ? "#i-croix" : "#i-check") + '"/></svg>' +
+    "<span>" + conséquence + "</span></div>";
+}
+
+/* Pourcentage au format français : « 45,0 % » (décimale virgule). */
+function pctFr(x) {
+  return (x * 100).toFixed(1).replace(".", ",") + " %";
+}
+
+/* Hero chiffré des benchmarks (refonte §3.2, P0-6) : le win-rate du solveur
+ * classic sur la difficulté la plus dure (la dernière renvoyée par l'API,
+ * classée beginner → expert), mis en regard du SOTA publié (PAFG 45,6 %).
+ * Tous les chiffres viennent des données, rien n'est codé en dur. */
+function benchmarkHero(data) {
+  var docs = (data && data.benchmarks) || [];
+  var doc = null, r = null;
+  for (var i = docs.length - 1; i >= 0; i--) {
+    if (docs[i].results && docs[i].results.classic) {
+      doc = docs[i];
+      r = docs[i].results.classic;
+      break;
+    }
+  }
+  if (!doc) return "";
+  var n = doc.seeds || 0;
+  var g = doc.grid ? " (" + doc.grid.width + "×" + doc.grid.height + ", " +
+    doc.grid.mines + " mines, n=" + n + ")" : " (n=" + n + ")";
+  return '<div class="bench-hero">' +
+    '<p class="bench-chiffre">' + pctFr(r.win_rate) + "</p>" +
+    '<p class="bench-libellé">win-rate du solveur <strong>classic</strong> en ' +
+    escapeHtml(doc.difficulty || "custom") + g + " — " + (r.losses || 0) +
+    " défaites sur " + n + " ; à comparer au SOTA publié : PAFG 45,6 %.</p></div>";
+}
+
+/* Carte de difficulté (refonte §3.2) : barres horizontales par solveur —
+ * classic en accent, les autres en gris — % lisible à droite. */
+function benchmarkCarte(doc) {
+  var g = doc.grid ? " — " + doc.grid.width + "×" + doc.grid.height +
+    ", " + doc.grid.mines + " mines" : "";
+  var résultats = doc.results || {};
+  var noms = Object.keys(résultats).sort(function (a, b) {
+    return résultats[b].win_rate - résultats[a].win_rate;
+  });
+  var barres = noms.map(function (nom) {
+    var r = résultats[nom];
+    var classe = nom === "classic" ? "barre-fill accent" : "barre-fill gris";
+    return '<div class="barre"><span class="barre-nom">' + escapeHtml(nom) + "</span>" +
+      '<div class="barre-track"><div class="' + classe +
+      '" style="width:' + (Math.round(r.win_rate * 1000) / 10) + '%"></div></div>' +
+      '<span class="barre-pct">' + pctFr(r.win_rate) + "</span></div>";
+  }).join("");
+  return '<article class="bench-carte"><h3>' + escapeHtml(doc.difficulty || "custom") +
+    g + ' <span class="bench-seeds">(' + (doc.seeds || 0) + " seeds)</span></h3>" +
+    (barres || "<p class='aide'>Aucun résultat.</p>") + "</article>";
+}
+
+/* Table benchmark (W10). */
+function benchmarkTable(results) {
+  var noms = Object.keys(results);
+  if (noms.length === 0) return "<p class='aide'>Aucun résultat.</p>";
+  var html = "<tr><th>solveur</th><th>win-rate</th><th>victoires</th>" +
+    "<th>défaites</th><th>abandons</th><th>coups moyens</th></tr>";
+  noms.sort(function (a, b) { return results[b].win_rate - results[a].win_rate; })
+    .forEach(function (nom) {
+      var r = results[nom];
+      html += "<tr><td>" + nom + "</td><td>" + pctFr(r.win_rate) +
+        "</td><td>" + (r.wins || 0) + "</td><td>" + (r.losses || 0) +
+        "</td><td>" + (r.gave_ups || 0) + "</td><td>" + (r.avg_moves || "—") + "</td></tr>";
+    });
+  return html;
+}
+
+/* Section d'une difficulté pour l'accessibilité (refonte §3.2) : la table
+ * brute reste, sous les cartes, pour les lecteurs d'écran et la copie. */
+function benchmarkSection(doc) {
+  var g = doc.grid ? " — " + doc.grid.width + "×" + doc.grid.height +
+    ", " + doc.grid.mines + " mines" : "";
+  return "<h4>" + escapeHtml(doc.difficulty || "custom") + g +
+    " (" + (doc.seeds || 0) + " seeds)</h4>" +
+    "<table>" + benchmarkTable(doc.results || {}) + "</table>";
+}
+
+/* Toutes les difficultés de /api/benchmarks (W10) : hero chiffré, cartes à
+ * barres, puis les tables brutes en accèsibilité (refonte §3.2, P0-6). */
+function benchmarksSections(data) {
+  var docs = (data && data.benchmarks) || [];
+  if (docs.length === 0) {
+    return '<div class="état-vide">' +
+      '<svg class="icône" aria-hidden="true"><use href="#i-info"/></svg>' +
+      "<p>Aucun benchmark disponible. Lancez :</p>" +
+      "<code>demineur benchmark --difficulty beginner --seeds 30 " +
+      "--solvers random,rule,classic --json games/benchmarks.json</code></div>";
+  }
+  return benchmarkHero(data) +
+    '<div class="bench-cartes">' + docs.map(benchmarkCarte).join("") + "</div>" +
+    '<section class="bench-détail"><h3>Données détaillées par difficulté</h3>' +
+    docs.map(benchmarkSection).join("") + "</section>";
+}
+
+/* Parties documentées dans games/README_demo.md : badge « démo » dans la
+ * liste Replay. Les ids sont les noms de fichiers sans l'extension .jsonl. */
+var PARTIES_DÉMO = {
+  "game-1796904760989-30x16": true,
+  "game-1796904767452-30x16": true,
+  "game-1796904767616-9x9": true,
+};
+
+function estPartieDémo(id) {
+  return !!PARTIES_DÉMO[id];
+}
+
+/* Tri côté client de la liste Replay (P1-3) : les parties expert d'abord
+ * (ou, sans info de difficulté, les plus grandes/longues), pour que la
+ * partie de démo — expert seed 6, 331 coups, perdue sur un 50/50 — soit
+ * auto-sélectionnée au chargement. Tri stable : égalités → ordre serveur. */
+function trierParties(games) {
+  return (games || []).slice().sort(function (a, b) {
+    var expertA = a.difficulty === "expert" ? 1 : 0;
+    var expertB = b.difficulty === "expert" ? 1 : 0;
+    if (expertA !== expertB) return expertB - expertA;
+    var surfaceA = (a.width || 0) * (a.height || 0);
+    var surfaceB = (b.width || 0) * (b.height || 0);
+    if (surfaceA !== surfaceB) return surfaceB - surfaceA;
+    return (b.moves || 0) - (a.moves || 0);
+  });
+}
+
+/* P1-4 : dimensions en pixels d'une grille w×h à échelle 1 — cases 30px,
+ * écarts 3px entre voisines, padding 8px par côté et bordure 1px (refonte :
+ * la grille est devenue une carte, cf. .grille/.case). */
+function grilleTaillePx(w, h) {
+  return {
+    largeur: 30 * w + 3 * (w - 1) + 18,
+    hauteur: 30 * h + 3 * (h - 1) + 18,
+  };
+}
+
+/* Marges du calcul d'échelle (P1-4) : MARGE_DÉMO_X couvre le padding
+ * horizontal de <main> et une éventuelle barre de défilement ;
+ * MARGE_DÉMO_Y est la sécurité verticale au-dessus du chrome mesuré ;
+ * RÉSERVE_JUSTIFICATION_DÉMO anticipe les justifications plus longues que
+ * celle mesurée (la hauteur varie d'un coup à l'autre). */
+var MARGE_DÉMO_X = 56;
+var MARGE_DÉMO_Y = 24;
+var RÉSERVE_JUSTIFICATION_DÉMO = 32;
+
+/* P1-4 : --echelle du mode démo pour que la grille tienne dans le viewport :
+ * min(1.6, (vw − marge)/largeur, (vh − marge)/hauteur totale), où la hauteur
+ * totale inclut le chrome mesuré autour de la grille. Bornée bas à 0.5 : en
+ * dessous, la grille scrolle au lieu de rapetisser à l'illisible. */
+function échelleAjustée(w, h, vw, vh, hauteurChrome) {
+  var g = grilleTaillePx(w, h);
+  var s = Math.min(1.6, (vw - MARGE_DÉMO_X) / g.largeur,
+                        (vh - hauteurChrome - MARGE_DÉMO_Y) / g.hauteur);
+  return Math.max(0.5, Math.floor(s * 100) / 100);
+}
+
+/* ============ interface (DOM) ============ */
+
+/* Mapping endpoint local -> fichier statique pré-généré (mode Netlify).
+ * Retourne null pour tout ce qui nécessite le backend (live, duel). */
+function staticUrl(chemin) {
+  var m;
+  if (chemin === "/api/games") return "api/games.json";
+  if (chemin === "/api/solvers") return "api/solvers.json";
+  if (chemin === "/api/benchmarks") return "api/benchmarks.json";
+  m = chemin.match(/^\/api\/games\/([^/]+)\/analysis\/\d+$/);
+  if (m) return "api/games/" + m[1] + "/analysis.json";
+  m = chemin.match(/^\/api\/games\/([^/]+)$/);
+  if (m) return "api/games/" + m[1] + ".json";
+  return null;
+}
+
+function initApp() {
+  /* détection du mode: serveur local (Python) ou site statique pré-généré */
+  fetch("/api/solvers").then(function (r) {
+    if (r.ok) { initUI(false); return; }
+    throw new Error("pas local");
+  }).catch(function () {
+    fetch("api/solvers.json").then(function (r) {
+      if (r.ok) { initUI(true); return; }
+      throw new Error("pas statique");
+    }).catch(function () {
+      initUI(true);
+      document.getElementById("bannière-serveur").classList.remove("cache");
+    });
+  });
+}
+
+function initUI(statique) {
+  var okJson = function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  };
+  var analysesCache = {};
+  function analyseStatique(id, coup) {
+    if (!analysesCache[id]) {
+      analysesCache[id] = fetch("api/games/" + id + "/analysis.json").then(okJson);
+    }
+    return analysesCache[id].then(function (data) {
+      var c = data.moves[coup];
+      if (!c) throw new Error("coup hors bornes");
+      return c;
+    });
+  }
+  var api = function (chemin) {
+    if (statique) {
+      var m = chemin.match(/^\/api\/games\/([^/]+)\/analysis\/(\d+)$/);
+      if (m) return analyseStatique(m[1], parseInt(m[2], 10));
+      var url = staticUrl(chemin);
+      if (!url) return Promise.reject(new Error("indisponible en ligne"));
+      return fetch(url).then(okJson);
+    }
+    return fetch(chemin).then(okJson);
+  };
+  var apiPost = function (chemin, data) {
+    if (statique) return Promise.reject(new Error("mode en ligne"));
+    return fetch(chemin, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  };
+  var erreur = function (zone, préfixe) {
+    return function (err) {
+      var cible = document.getElementById(zone);
+      if (cible) cible.textContent = préfixe + " — " + messageErreur(err);
+    };
+  };
+
+  /* ---------- onglets (avec hash d'URL #replay/#live/... restauré au chargement) ---------- */
+  var onglets = document.querySelectorAll(".tab[data-tab]");
+  var liveDémarré = false;   /* auto-démarrage live une seule fois (seed 42) */
+  var duelDémarré = false;   /* idem pour le duel */
+
+  /* Démarre automatiquement une partie beginner seed 42 (zéro état vide en démo). */
+  function autoDémarrer(préfixe) {
+    document.getElementById(préfixe + "-seed").value = "42";
+    document.getElementById(préfixe + "-w").value = "9";
+    document.getElementById(préfixe + "-h").value = "9";
+    document.getElementById(préfixe + "-mines").value = "10";
+    document.getElementById("btn-" + préfixe + "-new").click();
+  }
+
+  function activerOnglet(nom, mettreHash) {
+    onglets.forEach(function (b) { b.classList.toggle("actif", b.dataset.tab === nom); });
+    document.querySelectorAll(".panneau").forEach(function (p) {
+      p.classList.remove("actif");
+    });
+    document.getElementById(nom).classList.add("actif");
+    if (mettreHash !== false && window.history && history.replaceState) {
+      try { history.replaceState(null, "", "#" + nom); } catch (e) { /* file:// */ }
+    }
+    /* les parties jouées (live, duel) apparaissent sans recharger */
+    if (nom === "replay") partiesListe();
+    /* zéro état vide : live et duel démarrent seuls sur une partie beginner seed 42 */
+    if (nom === "live" && !liveDémarré) { liveDémarré = true; autoDémarrer("live"); }
+    if (nom === "duel" && !duelDémarré) { duelDémarré = true; autoDémarrer("duel"); }
+  }
+
+  onglets.forEach(function (btn) {
+    btn.addEventListener("click", function () { activerOnglet(btn.dataset.tab); });
+  });
+
+  /* ---------- replay (W06, W07, W08, W09) ---------- */
+  var état = { partie: null, coup: -1, auto: null, heatmap: false, csp: false };
+
+  function partiesListe() {
+    api("/api/games").then(function (data) {
+      var ul = document.getElementById("liste-parties");
+      ul.innerHTML = "";
+      var jeux = trierParties(data.games);
+      jeux.forEach(function (g) {
+        var li = document.createElement("li");
+        var texte = document.createElement("span");
+        texte.className = "partie-meta"; /* métadonnées en mono (refonte P1-12) */
+        texte.textContent = texteSûr(g.solver) + " · seed " + texteSûr(g.seed) +
+          " · " + texteSûr(g.width) + "x" + texteSûr(g.height) + " · " +
+          texteSûr(g.moves) + " coups";
+        li.appendChild(texte);
+        if (estPartieDémo(g.id)) {
+          var badge = document.createElement("span");
+          badge.className = "badge-démo";
+          badge.textContent = "démo";
+          li.appendChild(badge);
+        }
+        li.tabIndex = 0;
+        li.addEventListener("click", function () { chargerPartie(g.id, li); });
+        li.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            chargerPartie(g.id, li);
+          }
+        });
+        ul.appendChild(li);
+      });
+      if (jeux.length === 0) {
+        /* état vide guidé (refonte A7) : carte + icône + commande à lancer */
+        ul.innerHTML = "<li class='aide état-vide'><svg class='icône' aria-hidden='true'>" +
+          "<use href='#i-info'/></svg><p>Aucune partie loggée dans games/.</p>" +
+          "<code>demineur play --solver classic</code>" +
+          "<p class='aide'>puis relancez <code>demineur serve</code> pour la rejouer ici.</p></li>";
+      } else if (!état.partie) {
+        /* zéro état vide en démo : la première de la liste triée (expert,
+         * la plus longue) est sélectionnée seule au chargement (P1-3) */
+        chargerPartie(jeux[0].id, ul.firstChild);
+      } else {
+        /* la liste est reconstruite à chaque ouverture : on resurligne la partie en cours */
+        var idActuel = état.partie.header && état.partie.header.id;
+        Array.prototype.forEach.call(ul.children, function (li, i) {
+          if (jeux[i] && jeux[i].id === idActuel) li.classList.add("sélectionné");
+        });
+      }
+    }).catch(erreur("liste-parties", "serveur injoignable"));
+  }
+
+  function chargerPartie(id, li) {
+    document.querySelectorAll("#liste-parties li").forEach(function (l) {
+      l.classList.remove("sélectionné");
+    });
+    if (li) li.classList.add("sélectionné");
+    api("/api/games/" + id).then(function (data) {
+      état.partie = data;
+      état.coup = -1;
+      document.getElementById("replay-controles").classList.remove("cache");
+      document.getElementById("replay-options").classList.remove("cache");
+      aller(0);
+      /* P1-4 : nouvelle grille → échelle du mode démo recalculée */
+      appliquerÉchelleDémo();
+    });
+  }
+
+  function afficherVue(vueJson, event, mines) {
+    var zone = document.getElementById("grille-replay");
+    zone.innerHTML = gridHtml(vueJson, mines || []);
+    document.getElementById("justification").innerHTML = justificationHtml(event);
+    document.getElementById("compteur-coups").textContent =
+      "coup " + (état.coup + 1) + " / " + état.partie.events.length;
+    var options = document.getElementById("opt-heatmap").checked ||
+      document.getElementById("opt-csp").checked;
+    if (options) appliquerAnalyse();
+  }
+
+  function appliquerAnalyse() {
+    if (!état.partie) return;
+    var id = état.partie.header.id;
+    api("/api/games/" + id + "/analysis/" + état.coup).then(function (a) {
+      document.querySelectorAll("#grille-replay .case").forEach(function (el) {
+        el.classList.remove("chauffe", "csp", "mine-déduite", "frontière", "sure",
+                            "h-low", "h-mid", "h-high");
+        el.style.removeProperty("background");
+        if (el.classList.contains("cachée")) el.innerHTML = "";
+      });
+      if (document.getElementById("opt-heatmap").checked) {
+        Object.keys(a.probabilities).forEach(function (clé) {
+          var p = a.probabilities[clé];
+          var el = document.querySelector(
+            '#grille-replay .case[data-x="' + clé.split(",")[0] +
+            '"][data-y="' + clé.split(",")[1] + '"]');
+          if (el && el.classList.contains("cachée")) {
+            el.classList.add(heatColor(p));
+            el.innerHTML = '<span class="p">' + heatText(p) + "</span>";
+          }
+        });
+      }
+      if (document.getElementById("opt-csp").checked) {
+        /* la frontière active : toutes les contraintes R01 (W09) */
+        (a.constraints || []).forEach(function (contrainte) {
+          contrainte.cells.forEach(function (pos) {
+            var el = document.querySelector(
+              '#grille-replay .case[data-x="' + pos[0] + '"][data-y="' + pos[1] + '"]');
+            if (el) el.classList.add("frontière");
+          });
+        });
+        /* les déductions : coups sûrs (vert) et mines certaines (rouge) */
+        a.safe.forEach(function (pos) {
+          var el = document.querySelector(
+            '#grille-replay .case[data-x="' + pos[0] + '"][data-y="' + pos[1] + '"]');
+          if (el) el.classList.add("sure");
+        });
+        a.mines.forEach(function (pos) {
+          var el = document.querySelector(
+            '#grille-replay .case[data-x="' + pos[0] + '"][data-y="' + pos[1] + '"]');
+          if (el) el.classList.add("mine-déduite");
+        });
+      }
+    }).catch(function () { /* coup sans analyse: silencieux */ });
+  }
+
+  function aller(coup) {
+    if (!état.partie) return;
+    var n = état.partie.events.length;
+    coup = Math.max(0, Math.min(n - 1, coup));
+    état.coup = coup;
+    var event = état.partie.events[coup];
+    var bombes = bombesFinDePartie(état.partie.result, coup, n);
+    afficherVue(event.view_after, event, bombes);
+  }
+
+  function vitesse() {
+    return 1.4 - (parseInt(document.getElementById("vitesse").value, 10) * 0.12);
+  }
+
+  function toggleAuto() {
+    if (!état.partie) return;
+    if (état.auto) {
+      clearInterval(état.auto);
+      état.auto = null;
+      document.getElementById("btn-auto").textContent = "lecture auto";
+      return;
+    }
+    état.auto = setInterval(function () {
+      if (!état.partie) return;
+      if (état.coup >= état.partie.events.length - 1) {
+        toggleAuto();
+        return;
+      }
+      aller(état.coup + 1);
+    }, vitesse() * 1000);
+    document.getElementById("btn-auto").textContent = "pause";
+  }
+
+  document.getElementById("btn-premier").addEventListener("click", function () { aller(0); });
+  document.getElementById("btn-prec").addEventListener("click", function () { aller(état.coup - 1); });
+  document.getElementById("btn-suiv").addEventListener("click", function () { aller(état.coup + 1); });
+  document.getElementById("btn-dernier").addEventListener("click", function () {
+    aller(état.partie.events.length - 1);
+  });
+  document.getElementById("btn-fatal").addEventListener("click", function () {
+    var events = état.partie.events;
+    for (var i = 0; i < events.length; i++) {
+      if (events[i].result === "ok" && events[i].view_after.state === "lost") {
+        aller(i);
+        return;
+      }
+    }
+    aller(events.length - 1);
+  });
+  document.getElementById("btn-auto").addEventListener("click", toggleAuto);
+  document.getElementById("opt-heatmap").addEventListener("change", appliquerAnalyse);
+  document.getElementById("opt-csp").addEventListener("change", appliquerAnalyse);
+
+  /* CTA du hero Replay (refonte §3.2) : rejouer la partie sélectionnée
+   * depuis le coup 0 en lecture auto, voir les benchmarks, mode démo. */
+  document.getElementById("btn-hero-demo").addEventListener("click", function () {
+    var li = document.querySelector("#liste-parties li");
+    if (!état.partie && li) { li.click(); return; }
+    if (état.partie) {
+      aller(0);
+      if (!état.auto) toggleAuto();
+    }
+  });
+  document.getElementById("btn-hero-benchmarks").addEventListener("click", function () {
+    activerOnglet("benchmarks");
+  });
+  document.getElementById("btn-hero-mode-demo").addEventListener("click", basculerPrésentation);
+
+  /* option daltonien (refonte P2-14) : remappe les crans de la heatmap
+   * (vert → rouge devient bleu → violet → jaune) via body.daltonien */
+  var optDaltonien = document.getElementById("opt-daltonien");
+  if (optDaltonien) {
+    optDaltonien.addEventListener("change", function () {
+      document.body.classList.toggle("daltonien", this.checked);
+    });
+  }
+
+  /* P2-4 : bascule d'une option (heatmap/CSP) comme un clic sur la case —
+   * l'événement change ne part pas sur une modification programmatique. */
+  function basculerOption(id) {
+    var cb = document.getElementById(id);
+    if (!cb) return;
+    cb.checked = !cb.checked;
+    appliquerAnalyse();
+  }
+
+  /* ---------- benchmarks (W10) ---------- */
+  function chargerBenchmarks() {
+    api("/api/benchmarks").then(function (data) {
+      document.getElementById("benchmarks-contenu").innerHTML =
+        benchmarksSections(data);
+    }).catch(function () {
+      document.getElementById("benchmarks-contenu").innerHTML =
+        "<p class='aide'>Serveur injoignable — lancez <code>demineur serve</code>.</p>";
+    });
+  }
+
+  /* ---------- live (W13) ---------- */
+  var liveAuto = null;
+  var liveJS = null;
+
+  /* Arrête la lecture auto (statique ou locale) et réinitialise le bouton. */
+  function stopperLiveAuto() {
+    clearInterval(liveAuto);
+    liveAuto = null;
+    document.getElementById("btn-live-auto").textContent = "lecture auto";
+  }
+
+  /* Paramètres d'une nouvelle partie (live/duel) : `query` pour l'API locale
+   * (chaînes brutes), `jeu` pour les contrôleurs JS (entiers coercés). */
+  function lireParams(préfixe) {
+    var champ = function (nom) {
+      return document.getElementById(préfixe + "-" + nom).value;
+    };
+    return {
+      query: { seed: champ("seed"), w: champ("w"), h: champ("h"), mines: champ("mines") },
+      jeu: { seed: parseInt(champ("seed"), 10) || 0, w: parseInt(champ("w"), 10) || 9,
+             h: parseInt(champ("h"), 10) || 9, mines: parseInt(champ("mines"), 10) || 10 },
+    };
+  }
+
+  function liveMAJ(data) {
+    document.getElementById("grille-live").innerHTML =
+      overlayBadge(data.state) + gridHtml(data.view, data.mines);
+    document.getElementById("live-etat").textContent =
+      texteSûr(data.state) + " · " + texteSûr(data.moves) + " coups";
+    document.getElementById("live-justification").innerHTML =
+      data.event ? justificationHtml(data.event) : "—";
+  }
+
+  document.getElementById("btn-live-new").addEventListener("click", function () {
+    var p = lireParams("live");
+    if (statique) {
+      try {
+        liveJS = new LiveJS(p.jeu.seed, p.jeu.w, p.jeu.h, p.jeu.mines);
+        liveMAJ(liveJS.payload());
+      } catch (err) {
+        document.getElementById("live-etat").textContent = messageErreur(err);
+      }
+      return;
+    }
+    api("/api/live/new?seed=" + p.query.seed + "&w=" + p.query.w +
+      "&h=" + p.query.h + "&mines=" + p.query.mines).then(liveMAJ)
+      .catch(erreur("live-etat", "nouvelle partie impossible"));
+  });
+  document.getElementById("btn-live-step").addEventListener("click", function () {
+    if (statique) {
+      if (liveJS) { liveJS.étape(); liveMAJ(liveJS.payload()); }
+      return;
+    }
+    api("/api/live/step").then(liveMAJ)
+      .catch(erreur("live-etat", "aucune partie en cours"));
+  });
+  document.getElementById("btn-live-auto").addEventListener("click", function () {
+    if (liveAuto) {
+      stopperLiveAuto();
+      return;
+    }
+    if (statique) {
+      if (!liveJS) {
+        document.getElementById("live-etat").textContent = "aucune partie en cours";
+        return;
+      }
+      liveAuto = setInterval(function () {
+        liveJS.étape();
+        var p = liveJS.payload();
+        liveMAJ(p);
+        if (p.state !== "playing") stopperLiveAuto();
+      }, 350);
+      this.textContent = "pause";
+      return;
+    }
+    api("/api/live/step").then(function (data) {
+      if (data.state === "playing") {
+        liveAuto = setInterval(function () {
+          api("/api/live/step").then(function (data) {
+            liveMAJ(data);
+            if (data.state !== "playing") stopperLiveAuto();
+          }).catch(function () {
+            clearInterval(liveAuto);
+            liveAuto = null;
+          });
+        }, 350);
+        document.getElementById("btn-live-auto").textContent = "pause";
+      }
+      liveMAJ(data);
+    }).catch(erreur("live-etat", "aucune partie en cours"));
+  });
+
+  /* ---------- duel (W14) ---------- */
+  var duelActif = null;
+  var duelJS = null;
+
+  function duelMAJ(data) {
+    document.getElementById("grille-duel-humain").innerHTML =
+      overlayBadge(data.human_state) +
+      gridHtml(data.human, data.human_mines);
+    document.getElementById("grille-duel-solveur").innerHTML =
+      overlayBadge(data.solver_state) +
+      gridHtml(data.solver, data.solver_mines);
+    var message = "vous: " + texteSûr(data.human_state) +
+      " · solveur: " + texteSûr(data.solver_state);
+    if (data.human_state === "lost") {
+      message = "Vous avez perdu — le solveur continue sa partie.";
+    } else if (data.human_state === "won") {
+      message = "Vous avez gagné !";
+    }
+    document.getElementById("duel-etat").textContent = message;
+  }
+
+  document.getElementById("btn-duel-new").addEventListener("click", function () {
+    var p = lireParams("duel");
+    if (statique) {
+      try {
+        duelJS = new DuelJS(p.jeu.seed, p.jeu.w, p.jeu.h, p.jeu.mines);
+        duelMAJ(duelJS.payload());
+      } catch (err) {
+        document.getElementById("duel-etat").textContent = messageErreur(err);
+      }
+      return;
+    }
+    var q = "?seed=" + p.query.seed + "&w=" + p.query.w +
+      "&h=" + p.query.h + "&mines=" + p.query.mines;
+    api("/api/duel/new" + q).then(function (data) {
+      duelActif = data;
+      duelMAJ(data);
+    }).catch(erreur("duel-etat", "nouveau duel impossible"));
+  });
+
+  /* Clic humain sur la grille duel (reveal/flag) : statique → DuelJS (erreur
+   * affichée), local → apiPost (flag refusé ignoré en silence, comme avant). */
+  function coupDuel(kind, e) {
+    var el = e.target.closest(".case");
+    if (!el) return;
+    if (statique) {
+      if (!duelJS) return;
+      try {
+        duelMAJ(duelJS.coupHumain({ kind: kind, x: parseInt(el.dataset.x, 10),
+                                    y: parseInt(el.dataset.y, 10) }));
+      } catch (err) {
+        document.getElementById("duel-etat").textContent = messageErreur(err);
+      }
+      return;
+    }
+    if (!duelActif) return;
+    apiPost("/api/duel/human", {
+      kind: kind, x: parseInt(el.dataset.x, 10), y: parseInt(el.dataset.y, 10),
+    }).then(duelMAJ).catch(function (err) {
+      if (kind === "flag") return; /* drapeau déjà posé */
+      document.getElementById("duel-etat").textContent =
+        "coup refusé: " + messageErreur(err);
+    });
+  }
+
+  document.getElementById("grille-duel-humain").addEventListener("click", function (e) {
+    coupDuel("reveal", e);
+  });
+  document.getElementById("grille-duel-humain").addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+    coupDuel("flag", e);
+  });
+
+  /* ---------- mode présentation (démo devant public) ---------- */
+  var modeDemo = false;
+
+  /* P1-4 : hauteur du chrome autour de la grille en mode démo — entête,
+   * pied, padding de <main>, ligne d'aide, justification et contrôles,
+   * marges comprises. Les éléments masqués en démo (pied de page, ligne
+   * d'aide, options) comptent 0. */
+  function hauteurChromeDémo() {
+    function hauteurAvecMarges(el) {
+      if (!el || window.getComputedStyle(el).display === "none") return 0;
+      var st = window.getComputedStyle(el);
+      return el.offsetHeight + parseFloat(st.marginTop) + parseFloat(st.marginBottom);
+    }
+    var total = 0;
+    ["header", "footer"].forEach(function (balise) {
+      total += hauteurAvecMarges(document.querySelector(balise));
+    });
+    var main = document.querySelector("main");
+    if (main) {
+      var style = window.getComputedStyle(main);
+      total += parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    }
+    ["justification", "replay-controles"].forEach(function (id) {
+      total += hauteurAvecMarges(document.getElementById(id));
+    });
+    total += hauteurAvecMarges(document.querySelector("#replay-contenu > p.aide"));
+    return total;
+  }
+
+  /* P1-4 : applique l'échelle ajustée au viewport (mode démo uniquement). */
+  function appliquerÉchelleDémo() {
+    if (!modeDemo) return;
+    var s = 1.6;
+    if (état.partie && état.partie.events && état.partie.events.length > 0) {
+      var vue = état.partie.events[Math.max(état.coup, 0)].view_after;
+      s = échelleAjustée(vue.width, vue.height, window.innerWidth,
+                         window.innerHeight,
+                         hauteurChromeDémo() + RÉSERVE_JUSTIFICATION_DÉMO);
+    }
+    document.documentElement.style.setProperty("--echelle", String(s));
+  }
+
+  /* F ou bouton "Mode démo" : --echelle calculée pour que la grille tienne
+   * dans le viewport (P1-4, recalculée au resize et en plein écran) + plein
+   * écran via la Fullscreen API. */
+  function basculerPrésentation() {
+    modeDemo = !modeDemo;
+    if (modeDemo) {
+      appliquerÉchelleDémo();
+      /* re-mesure au frame suivant : l'entrée en démo change les largeurs
+       * (aside/options masqués) donc la hauteur réelle du chrome */
+      requestAnimationFrame(appliquerÉchelleDémo);
+    } else {
+      document.documentElement.style.setProperty("--echelle", "1");
+    }
+    document.body.classList.toggle("mode-demo", modeDemo);
+    var btn = document.getElementById("btn-demo");
+    if (btn) {
+      btn.classList.toggle("actif", modeDemo);
+      var libellé = document.getElementById("btn-demo-label");
+      if (libellé) libellé.textContent = modeDemo ? "Quitter la démo" : "Mode démo";
+    }
+    var root = document.documentElement;
+    if (modeDemo && !document.fullscreenElement && root.requestFullscreen) {
+      var p = root.requestFullscreen();
+      if (p && p.catch) p.catch(function () { /* plein écran refusé : le scale suffit */ });
+    } else if (!modeDemo && document.fullscreenElement && document.exitFullscreen) {
+      var q = document.exitFullscreen();
+      if (q && q.catch) q.catch(function () {});
+    }
+  }
+
+  var btnDemo = document.getElementById("btn-demo");
+  if (btnDemo) btnDemo.addEventListener("click", basculerPrésentation);
+
+  /* P2-5 : Échap (sortie du plein écran) sort aussi du mode démo — échelle
+   * remise à 1 et body.mode-demo retiré via basculerPrésentation ; entrée
+   * en plein écran : recalcul de l'échelle au nouveau viewport. */
+  document.addEventListener("fullscreenchange", function () {
+    if (modeDemo && document.fullscreenElement) appliquerÉchelleDémo();
+    else if (modeDemo && !document.fullscreenElement) basculerPrésentation();
+  });
+
+  /* P1-4 : la grille suit la taille du viewport. */
+  window.addEventListener("resize", appliquerÉchelleDémo);
+
+  /* ---------- raccourcis clavier ---------- */
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    /* ni Ctrl/⌘/Alt, pour laisser les raccourcis du navigateur tranquilles */
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    /* F = mode présentation / plein écran, depuis tous les onglets */
+    if (e.key === "f" || e.key === "F") {
+      e.preventDefault();
+      basculerPrésentation();
+      return;
+    }
+    /* le reste ne s'applique qu'à l'onglet Replay */
+    if (!document.getElementById("replay").classList.contains("actif")) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); aller(état.coup - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); aller(état.coup + 1); }
+    else if (e.key === " " || e.code === "Space") { e.preventDefault(); toggleAuto(); }
+    else if (e.key === "Home") { e.preventDefault(); aller(0); }
+    else if (e.key === "End") {
+      e.preventDefault();
+      if (état.partie) aller(état.partie.events.length - 1);
+    }
+    /* P2-4 : G coup fatal, H heatmap, C frontières CSP */
+    else if (e.key === "g" || e.key === "G") {
+      e.preventDefault();
+      if (état.partie) document.getElementById("btn-fatal").click();
+    }
+    else if (e.key === "h" || e.key === "H") { e.preventDefault(); basculerOption("opt-heatmap"); }
+    else if (e.key === "c" || e.key === "C") { e.preventDefault(); basculerOption("opt-csp"); }
+  });
+
+  /* ---------- adaptation au mode en ligne (statique) ---------- */
+  if (statique) {
+    var notePied = document.getElementById("note-locale");
+    if (notePied) {
+      notePied.textContent = "Version en ligne — modes interactifs 100% navigateur " +
+        "(moteur + solveur en JavaScript). Les parties jouées ici ne sont pas " +
+        "archivées : lancez demineur serve en local pour les retrouver dans le Replay.";
+    }
+  }
+
+  /* ---------- démarrage ---------- */
+  partiesListe();
+  chargerBenchmarks();
+  /* restaure l'onglet depuis le hash d'URL (#replay, #live, #benchmarks, #duel) */
+  var ongletHash = (window.location.hash || "").replace("#", "");
+  if (["replay", "benchmarks", "live", "duel"].indexOf(ongletHash) !== -1) {
+    activerOnglet(ongletHash, false);
+  }
+}
+
+if (typeof document !== "undefined" && typeof fetch !== "undefined") {
+  document.addEventListener("DOMContentLoaded", initApp);
+}
+
+/* export pour les tests (node) */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { gridHtml, cellHtml, heatColor, heatText, eventSummary,
+                     justificationHtml, REGLES_FR, escapeHtml, pctFr,
+                     bombesFinDePartie, trierParties, estPartieDémo,
+                     grilleTaillePx, échelleAjustée,
+                     benchmarkHero, benchmarkCarte, benchmarkTable,
+                     benchmarkSection, benchmarksSections, overlayBadge,
+                     staticUrl, messageErreur, texteSûr };
+}

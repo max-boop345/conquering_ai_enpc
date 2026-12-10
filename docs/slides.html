@@ -1,1 +1,196 @@
-[object Object]
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Décider sous incertitude — slides (10 min)</title>
+<style>
+  :root{
+    --fond:#14161c; --panneau:#1d2028; --bord:#2c313d; --texte:#e8e6e3;
+    --accent:#7aa2f7; --sûr:#9ece6a; --mine:#f7768e; --aide:#9aa0b0;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--fond); color:var(--texte);
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    overflow:hidden;
+  }
+  .slide{
+    display:none; height:100vh; padding:6vh 8vw;
+    flex-direction:column; justify-content:center; align-items:center;
+    text-align:center;
+  }
+  .slide.actif{display:flex}
+  h1{font-size:clamp(2.2rem, 6vw, 4.5rem); font-weight:700; line-height:1.15; max-width:20ch}
+  h2{font-size:clamp(1.6rem, 4vw, 3rem); font-weight:700; line-height:1.2; max-width:24ch}
+  .chiffre{
+    font-size:clamp(5rem, 18vw, 14rem); font-weight:800; color:var(--accent);
+    line-height:1; font-variant-numeric:tabular-nums;
+  }
+  .chiffre.rouge{color:var(--mine)}
+  .aide{color:var(--aide); font-size:clamp(.9rem, 1.6vw, 1.15rem); margin-top:2.5vh; max-width:70ch}
+  .source{position:fixed; bottom:2.2vh; left:0; right:0; text-align:center;
+    color:var(--aide); font-size:.8rem}
+  #compteur{position:fixed; top:2.2vh; right:3vw; color:var(--aide); font-size:.9rem;
+    font-variant-numeric:tabular-nums}
+  #indice{position:fixed; top:2.2vh; left:3vw; color:var(--aide); font-size:.8rem}
+  blockquote{
+    font-size:clamp(1.3rem, 3.2vw, 2.4rem); font-style:italic; max-width:26ch; line-height:1.4;
+  }
+  blockquote cite{display:block; margin-top:2vh; font-style:normal; font-size:.55em; color:var(--aide)}
+  svg{max-width:min(80vw, 900px); height:auto}
+  .barres{display:flex; align-items:flex-end; gap:6vw; height:50vh; margin-top:4vh}
+  .barre{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%}
+  .barre .val{font-size:clamp(1.4rem,3vw,2.4rem); font-weight:700; margin-bottom:1vh; font-variant-numeric:tabular-nums}
+  .barre .rect{width:clamp(60px,10vw,120px); background:var(--accent)}
+  .barre .rect.haut{background:var(--mine)}
+  .barre .nom{margin-top:1.5vh; color:var(--aide); font-size:clamp(.9rem,1.6vw,1.1rem)}
+  .ic{font-size:.6em; color:var(--aide); font-weight:400}
+  @media (prefers-reduced-motion: no-preference){
+    .slide.actif{animation:fondu .35s ease}
+  }
+  @keyframes fondu{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="indice">← → Espace naviguer · Home/End · F plein écran</div>
+<div id="compteur"></div>
+
+<!-- 1 -->
+<section class="slide actif" data-n="1">
+  <svg viewBox="0 0 300 160" width="300" aria-hidden="true">
+    <g fill="#1d2028" stroke="#2c313d">
+      <!-- grille 30x16 stylisée en 15x8 blocs -->
+    </g>
+    <g id="g1"></g>
+  </svg>
+  <div class="chiffre rouge">45,0&nbsp;%</div>
+  <h1>Le meilleur solveur du monde perd 55&nbsp;% des parties</h1>
+  <p class="aide">Win-rate du solveur <code>classic</code> en expert (30×16, 99 mines), n = 20 — docs/benchmarks.md</p>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-n="2">
+  <h1>Décider sous incertitude.</h1>
+  <p class="aide">Solveur neuronal expert : win-rate ÷ ~3 si deviner est interdit (21,5 % → ~7 %) — Sajjad, arXiv:2212.10446 §7.1.2</p>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-n="3">
+  <h2>Le démineur est NP-complet</h2>
+  <blockquote>« Il n'existe pas d'algorithme pour le démineur beaucoup meilleur que d'énumérer les 2ⁿ répartitions possibles des mines. »
+    <cite>Richard Kaye, 2000 — doc. compagnon « Some Minesweeper Configurations », p. 4 (article : DOI 10.1007/BF03025367)</cite>
+  </blockquote>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-n="4">
+  <h2>La fenêtre où l'inférence meurt</h2>
+  <svg viewBox="0 0 600 320" aria-label="Courbe de déductibilité selon la densité de mines">
+    <rect x="60" y="20" width="500" height="260" fill="#1d2028" stroke="#2c313d"/>
+    <rect x="160" y="20" width="50" height="260" fill="#f7768e" opacity="0.12"/>
+    <polyline points="60,40 120,42 160,50 190,120 210,240 260,270 560,285"
+      fill="none" stroke="#7aa2f7" stroke-width="4"/>
+    <circle cx="163" cy="55" r="7" fill="#f7768e"/>
+    <text x="175" y="50" fill="#e8e6e3" font-size="15">expert : 20,6 %</text>
+    <text x="60" y="300" fill="#9aa0b0" font-size="13">0</text>
+    <text x="540" y="300" fill="#9aa0b0" font-size="13">densité de mines → 100 %</text>
+    <text x="10" y="150" fill="#9aa0b0" font-size="13" transform="rotate(-90 10 150)">mines déductibles</text>
+    <text x="165" y="300" fill="#9aa0b0" font-size="12">zone d'effondrement ρ ≈ 0,2–0,3</text>
+  </svg>
+  <p class="aide">Densité expert 20,6 %, dans la fenêtre d'effondrement — Dempsey &amp; Guinn 2021, arXiv:2008.04116, p. 4</p>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-n="5">
+  <h2>96,7 / 85,0 / 45,0</h2>
+  <div class="barres">
+    <div class="barre"><div class="val">96,7&nbsp;%</div><div class="rect" style="height:42vh"></div><div class="nom">débutant 9×9 (n=30)</div></div>
+    <div class="barre"><div class="val">85,0&nbsp;%</div><div class="rect" style="height:37vh"></div><div class="nom">intermédiaire 16×16 (n=20)</div></div>
+    <div class="barre"><div class="val">45,0&nbsp;% <span class="ic">IC 95&nbsp;% [25,8&nbsp;; 65,8]</span></div><div class="rect haut" style="height:19.5vh"></div><div class="nom">expert 30×16 (n=20)</div></div>
+  </div>
+  <p class="aide">docs/benchmarks.md — aucun plafond théorique prouvé à 45&nbsp;%</p>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-n="6">
+  <h2>Le pari de Kahneman</h2>
+  <div class="chiffre">50&nbsp;% : +150&nbsp;$ / −100&nbsp;$</div>
+  <h2 style="margin-top:3vh">Espérance : +25&nbsp;$. Qui joue&nbsp;?</h2>
+  <p class="aide">Refusé par la majorité ; aversion à la perte ×2–2,5 — Kahneman, conférence Nobel 2002 ; Kahneman &amp; Tversky 1979, DOI 10.2307/1914185</p>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-n="7">
+  <h2>« Le test est positif. Vous avez un cancer&nbsp;? »</h2>
+  <div class="chiffre">7 sur 77</div>
+  <h2 style="margin-top:3vh">≈ 9&nbsp;% — sur un autre test, la moitié des médecins répondent ~50&nbsp;%</h2>
+  <p class="aide">Gigerenzer &amp; Edwards, BMJ 327, 2003 — PMC200816</p>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-n="8">
+  <h2>40 millions de décisions</h2>
+  <div class="chiffre">40&nbsp;M</div>
+  <h2 style="margin-top:3vh">de dilemmes moraux tranchés par le public, dans 233 pays</h2>
+  <p class="aide">Awad et al., Nature 563, 2018 — DOI 10.1038/s41586-018-0637-6 (Moral Machine)</p>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-n="9">
+  <h1>Le win-rate mesure la difficulté du monde, pas la qualité de la pensée.</h1>
+  <p class="aide">En expert : 9 parties gagnées sur 20 — docs/benchmarks.md</p>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-n="10">
+  <h2>Deux cases. Une mine. p = 0,500.</h2>
+  <svg viewBox="0 0 260 130" width="260" aria-label="Deux cases à 50 pour cent">
+    <rect x="10" y="10" width="110" height="110" fill="#5a2c35" stroke="#f7768e" stroke-width="3"/>
+    <rect x="140" y="10" width="110" height="110" fill="#5a2c35" stroke="#f7768e" stroke-width="3"/>
+    <text x="65" y="75" fill="#e8e6e3" font-size="28" text-anchor="middle">50%</text>
+    <text x="195" y="75" fill="#e8e6e3" font-size="28" text-anchor="middle">50%</text>
+  </svg>
+  <h2 style="margin-top:4vh">Décider sous incertitude.</h2>
+  <p class="aide">Coup fatal n°330, seed 6 expert — games/game-1796904760989-30x16.jsonl</p>
+</section>
+
+<div class="source">Présentation 10 min — démineur local &amp; solveur explicable — slides calées sur docs/presentation_orale.md</div>
+
+<script>
+(function(){
+  // petite grille décorative slide 1 (15x8 blocs, quelques mines)
+  var g = document.getElementById('g1'), cols=15, rows=8, cw=20, ch=20;
+  var mines = {}; [3,7,11,14,22,30,37,45,52,60,67,75,83,90,98,105,112].forEach(function(i){mines[i]=1;});
+  var s='';
+  for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
+    var i=y*cols+x, m=mines[i];
+    s+='<rect x="'+(x*cw)+'" y="'+(y*ch)+'" width="'+(cw-2)+'" height="'+(ch-2)+'" fill="'+(m?'#5a2c35':'#262b36')+'" stroke="#2c313d"/>';
+    if(m) s+='<circle cx="'+(x*cw+9)+'" cy="'+(y*ch+9)+'" r="3.5" fill="#f7768e"/>';
+  }
+  g.innerHTML=s;
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  function montre(n){
+    i = Math.max(0, Math.min(slides.length-1, n));
+    slides.forEach(function(s,k){ s.classList.toggle('actif', k===i); });
+    document.getElementById('compteur').textContent = (i+1) + ' / ' + slides.length;
+  }
+  document.addEventListener('keydown', function(e){
+    var surBouton = document.activeElement && document.activeElement.tagName === 'BUTTON';
+    if(e.key==='ArrowRight' || e.key==='PageDown' || (e.key===' ' && !surBouton)) montre(i+1);
+    else if(e.key==='ArrowLeft' || e.key==='PageUp') montre(i-1);
+    else if(e.key==='Home') montre(0);
+    else if(e.key==='End') montre(slides.length-1);
+    else if(e.key==='f' || e.key==='F'){
+      if(document.fullscreenElement) document.exitFullscreen();
+      else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+    }
+  });
+  montre(0);
+})();
+</script>
+</body>
+</html>

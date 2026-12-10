@@ -1,1 +1,47 @@
-[object Object]
+{
+  "version": 1,
+  "kind": "stats-study1",
+  "solver": "classic",
+  "seeds": 500,
+  "levels": [
+    {
+      "level": "beginner",
+      "width": 9,
+      "height": 9,
+      "mines": 10,
+      "seeds": 500,
+      "wins": 477,
+      "losses": 23,
+      "gave_ups": 0,
+      "avg_moves": 21.59,
+      "win_rate": 0.954,
+      "duration_s": 9.722398417070508
+    },
+    {
+      "level": "intermediate",
+      "width": 16,
+      "height": 16,
+      "mines": 40,
+      "seeds": 500,
+      "wins": 439,
+      "losses": 61,
+      "gave_ups": 0,
+      "avg_moves": 95.042,
+      "win_rate": 0.878,
+      "duration_s": 668.8037933330052
+    },
+    {
+      "level": "expert",
+      "width": 30,
+      "height": 16,
+      "mines": 99,
+      "seeds": 500,
+      "wins": 224,
+      "losses": 276,
+      "gave_ups": 0,
+      "avg_moves": 236.998,
+      "win_rate": 0.448,
+      "duration_s": 4051.180358042009
+    }
+  ]
+}

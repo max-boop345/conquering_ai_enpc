@@ -1,1 +1,737 @@
-[object Object]
+/* Démineur local — styles (assets 100% locaux, W19).
+ *
+ * Refonte « champ de mines la nuit » — variante A de
+ * docs/design_proposal.md : tokens sémantiques, échelle typographique 1.25,
+ * espacements base 4px, boutons à 3 niveaux, grille en tuiles, heatmap
+ * honnête à 3 crans (+ variante daltonien). Règle : aucune couleur hex
+ * hors de :root. */
+
+:root {
+  /* fonds & surfaces */
+  --fond: #14161c;         /* page */
+  --panneau: #1d2028;      /* cartes, header, inputs */
+  --panneau-2: #232838;    /* surélévation (sélection, badges) */
+  --case-cachée: #3a4050;  /* tuile cachée */
+  --case-révélée: #262b36; /* tuile révélée, track des barres */
+  /* bordures */
+  --bord: #2c313d;
+  --bord-fort: #3a4050;    /* relief haut des tuiles */
+  /* texte */
+  --texte: #e8e6e3;
+  --texte-doux: #b9bdc9;   /* définitions de règles */
+  --aide: #9aa0b0;         /* textes d'aide */
+  /* sémantique */
+  --accent: #7aa2f7;
+  --accent-hover: #8fb3f9;
+  --texte-sur-accent: #14161c;
+  --sûr: #9ece6a;
+  --mine: #f7768e;         /* danger / perdu */
+  --warning: #e0af68;      /* drapeau, cran haut heatmap daltonien */
+  --violet: #bb9af7;       /* cran milieu heatmap daltonien, n4 */
+  --drapeau: #b4782f;
+  --mine-fond: #5a2c35;     /* fond mine déduite */
+  /* voiles, halos, étoiles (dégradés de fin de partie, focus, fond nuit) */
+  --voile-mine: rgba(247, 118, 142, 0.82);
+  --voile-sûr: rgba(158, 206, 106, 0.82);
+  --hover-mine: rgba(247, 118, 142, 0.12);
+  --halo-accent: 0 0 0 3px rgba(122, 162, 247, 0.25);
+  --étoile: rgba(232, 230, 227, 0.2);
+  /* chiffres 1..8 (tokenisés) */
+  --n1: #7aa2f7; --n2: #9ece6a; --n3: #f7768e; --n4: #bb9af7;
+  --n5: #e0af68; --n6: #7dcfff; --n7: #ff9e64; --n8: #a9b1d6;
+  /* heatmap honnête (§3.3) : 3 crans discrets. Défaut vert → orange →
+   * rouge ; body.daltonien remappe vers bleu → violet → jaune. */
+  --h-low: var(--sûr);     /* ≤ 10 %   : peu risqué */
+  --h-mid: var(--warning); /* 10–35 %  : incertain  */
+  --h-high: var(--mine);   /* > 35 %   : risqué (+ hachures) */
+  /* typo */
+  --font-sans: "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* échelle 1.25 (base 16 px) */
+  --fs-12: 0.75rem;  --fs-15: 0.9375rem; --fs-19: 1.1875rem;
+  --fs-24: 1.5rem;   --fs-30: 1.875rem;  --fs-37: 2.3125rem;
+  --fs-46: 2.875rem; --fs-57: 3.59375rem;
+  /* espacements (base 4 px) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
+  /* rayons */
+  --r-1: 4px; --r-2: 6px; --r-3: 8px; --r-4: 10px; --r-5: 12px;
+  --r-full: 999px;
+  /* ombres */
+  --ombre-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ombre-2: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ombre-3: 0 16px 48px rgba(0, 0, 0, 0.45);
+  /* mode présentation : --echelle passe à ~1.6 (posée via setProperty en JS),
+   * ce qui scale cases, justification et compteurs */
+  --echelle: 1;
+  --cell: calc(30px * var(--echelle)); /* ~48 px en mode démo */
+}
+
+/* Variante daltonien (P2-14) : la heatmap passe de vert → rouge à
+ * bleu → violet → jaune. La texture du cran haut et le % affiché
+ * garantissent la lisibilité même en niveaux de gris. */
+body.daltonien {
+  --h-low: var(--accent);
+  --h-mid: var(--violet);
+  --h-high: var(--warning);
+}
+
+/* P1-4 : l'échelle elle-même n'est plus fixée ici — elle est calculée en JS
+ * (appliquerÉchelleDémo) pour que la grille tienne dans le viewport, posée
+ * en inline sur la racine ; la classe ne sert que de crochet d'état. */
+body.mode-demo {}
+
+/* P2-6 : pourcentages de heatmap plus lisibles en vidéoprojection */
+body.mode-demo .case .p { font-size: 0.8em; }
+
+/* P1-3 : badge « démo » des parties documentées dans games/README_demo.md */
+#liste-parties .badge-démo {
+  margin-left: auto;
+  background: var(--accent);
+  color: var(--texte-sur-accent);
+  border-radius: var(--r-1);
+  padding: 0 var(--sp-1);
+  font-size: var(--fs-12);
+  font-weight: bold;
+}
+
+/* P1-4 : en démo, la grille doit tenir dans le viewport — liste des parties,
+ * ligne d'options/légende, hero, pied de page masqués, padding de <main>
+ * réduit, contenu centré */
+body.mode-demo #replay aside,
+body.mode-demo #replay-options,
+body.mode-demo #hero-replay,
+body.mode-demo footer { display: none; }
+
+body.mode-demo #replay.actif { justify-content: center; }
+
+body.mode-demo main { padding: 0.5rem 1rem; }
+
+/* P1-4 : en démo, le chrome se compacte (cartes de contrôles moins épaisses)
+ * pour donner la place maximale à la grille dans le viewport */
+body.mode-demo .controles { padding: var(--sp-1); margin: var(--sp-2) 0; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  /* fond « nuit » : quelques étoiles discrètes en radial-gradient CSS pur */
+  background:
+    radial-gradient(1px 1px at 12% 16%, var(--étoile) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 8%, var(--étoile) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 26%, var(--étoile) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 20%, var(--étoile) 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 5%, var(--étoile) 50%, transparent 51%),
+    var(--fond);
+  color: var(--texte);
+}
+
+h2 { font-size: var(--fs-24); margin: 0 0 var(--sp-2); }
+h3 { font-size: var(--fs-19); margin: 0 0 var(--sp-2); }
+
+.aide { color: var(--aide); font-size: var(--fs-12); }
+
+.cache { display: none !important; }
+
+/* ---- icônes du sprite SVG inline (W19) : trait courant, couleur du texte */
+.icône {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  vertical-align: -0.15em;
+}
+
+/* ---- header hiérarchisé (A1) : logo + wordmark, nav en pilules, sticky */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  padding: var(--sp-3) var(--sp-6);
+  background: var(--panneau);
+  border-bottom: 1px solid var(--bord);
+}
+
+header h1 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-19);
+  margin: 0;
+}
+
+header h1 .doux { color: var(--texte-doux); font-weight: normal; }
+header h1 .logo { width: var(--fs-24); height: var(--fs-24); color: var(--accent); }
+
+nav { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+
+/* pilules : actif = fond accent, inactif = fantôme */
+.tab {
+  background: transparent;
+  color: var(--texte);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-full);
+  padding: var(--sp-2) var(--sp-3);
+  cursor: pointer;
+  font-size: var(--fs-15);
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+              color 0.15s ease;
+}
+.tab:hover { background: var(--panneau-2); }
+.tab.actif {
+  background: var(--accent);
+  color: var(--texte-sur-accent);
+  border-color: var(--accent);
+}
+
+/* bandeau d'état du serveur local */
+.bannière {
+  margin-left: auto;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--mine);
+  border-radius: var(--r-3);
+  color: var(--mine);
+  font-size: var(--fs-12);
+}
+.bannière code {
+  background: var(--panneau-2);
+  padding: 0.1rem 0.3rem;
+  border-radius: var(--r-1);
+}
+
+main { padding: var(--sp-6); }
+
+.panneau { display: none; }
+.panneau.actif { display: block; }
+
+#replay { display: none; }
+#replay.actif { display: flex; gap: var(--sp-8); }
+
+/* sous-titre propre à chaque onglet (mission : « sous-titre par onglet ») */
+.sous-titre {
+  color: var(--texte-doux);
+  font-size: var(--fs-15);
+  margin: 0 0 var(--sp-6);
+  max-width: 60rem;
+}
+
+aside { min-width: 240px; }
+aside h2 { font-size: var(--fs-19); margin-bottom: var(--sp-3); }
+
+/* ---- hero de l'onglet Replay (variante A) : accroche mono, grand titre,
+ * sous-titre et 3 CTA sur un halo bleu discret */
+.hero {
+  padding: var(--sp-12) var(--sp-4) var(--sp-8);
+  margin-bottom: var(--sp-6);
+  border-bottom: 1px solid var(--bord);
+  background: radial-gradient(120% 130% at 18% 0%,
+              rgba(122, 162, 247, 0.08), transparent 55%);
+}
+
+.hero-accroche {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--accent);
+  margin: 0 0 var(--sp-3);
+}
+
+.hero-titre { font-size: var(--fs-46); margin: 0 0 var(--sp-3); line-height: 1.1; }
+
+.hero-sous-titre {
+  font-size: var(--fs-19);
+  color: var(--texte-doux);
+  margin: 0 0 var(--sp-6);
+  max-width: 46rem;
+}
+
+.hero-cta { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+
+/* ---- liste des parties : cartes à métadonnées mono (P1-12) */
+#liste-parties { list-style: none; padding: 0; margin: 0; }
+#liste-parties li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-3);
+  margin-bottom: var(--sp-2);
+  cursor: pointer;
+  background: var(--panneau);
+  box-shadow: var(--ombre-1);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+#liste-parties li:hover { border-color: var(--accent); }
+#liste-parties li.sélectionné {
+  border-color: var(--accent);
+  box-shadow: var(--halo-accent);
+}
+.partie-meta { font-family: var(--font-mono); font-size: var(--fs-12); }
+
+/* état vide guidé posé dans la liste (A7) : pas de carte cliquable */
+#liste-parties li.état-vide {
+  flex-direction: column;
+  align-items: flex-start;
+  cursor: default;
+  background: transparent;
+  box-shadow: none;
+  border-style: dashed;
+}
+
+/* ---- grille « tuiles » (A9) : conteneur carte, cases en relief */
+.grille {
+  display: grid;
+  gap: calc(3px * var(--echelle));
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  padding: calc(8px * var(--echelle));
+  border-radius: var(--r-4);
+  box-shadow: var(--ombre-2);
+  width: fit-content;
+}
+
+.case {
+  width: var(--cell);
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-family: var(--font-mono);
+  font-size: calc(0.95rem * var(--echelle));
+  border-radius: var(--r-2);
+  user-select: none;
+  transition: background-color 0.15s ease, transform 0.15s ease,
+              box-shadow 0.15s ease;
+}
+
+.case.cachée {
+  background: var(--case-cachée);
+  color: var(--texte);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+              inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+.case.cachée.sure { background: var(--sûr); color: var(--texte-sur-accent); }
+.case.drapeau { background: var(--drapeau); color: var(--texte-sur-accent); }
+.case.révélée { background: var(--case-révélée); box-shadow: none; }
+.case.minée { background: var(--mine); color: var(--texte-sur-accent); }
+
+/* conteneurs de grille positionnés (support des bandeaux de fin) et
+ * wrapper horizontal : la grille scrolle au lieu de déborder (expert 30x16) */
+#grille-duel-humain, #grille-duel-solveur,
+#grille-live, #grille-replay {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.conteneur-grille { position: relative; width: fit-content; }
+
+/* heatmap à 3 crans (§3.3) : couleur par token --h-*, cran haut hachuré.
+ * Placés avant les certitudes : coup sûr / mine déduite gardent la main. */
+.case.h-low { background: var(--h-low); }
+.case.h-mid { background: var(--h-mid); }
+.case.h-high {
+  background: var(--h-high);
+  background-image: repeating-linear-gradient(45deg,
+    rgba(0, 0, 0, 0.3) 0 4px, transparent 4px 8px);
+}
+
+.case.n1 { color: var(--n1); }
+.case.n2 { color: var(--n2); }
+.case.n3 { color: var(--n3); }
+.case.n4 { color: var(--n4); }
+.case.n5 { color: var(--n5); }
+.case.n6 { color: var(--n6); }
+.case.n7 { color: var(--n7); }
+.case.n8 { color: var(--n8); }
+
+/* % de heatmap : toujours affiché, lisible (mono, fond sombre) */
+.case .p {
+  font-size: 0.72em;
+  font-weight: bold;
+  color: var(--fond);
+}
+
+/* vue frontière & déductions (W09) : les certitudes priment sur la heatmap */
+.case.frontière { outline: 2px dashed var(--accent); }
+.case.sure { background: var(--sûr); }
+.case.mine-déduite {
+  outline: 2px solid var(--mine);
+  background: var(--mine-fond);
+}
+
+.grille.interactive .case { cursor: pointer; }
+.grille.interactive .case.cachée:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--ombre-1), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* bandeau de fin de partie posé sur la grille (W14) */
+.bandeau {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-30);
+  font-weight: bold;
+  letter-spacing: 0.3em;
+  border-radius: var(--r-4);
+  pointer-events: none;
+}
+.bandeau.perdu { background: var(--voile-mine); color: var(--texte-sur-accent); }
+.bandeau.gagné { background: var(--voile-sûr); color: var(--texte-sur-accent); }
+
+/* ---- justification en carte (A10) : 3 lignes iconées — cible, badge Rxx
+ * mono, check/croix. Taille >= 1.4 rem en mode démo pour vidéoprojection. */
+.justification {
+  min-height: 2.2rem;
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-4);
+  box-shadow: var(--ombre-1);
+  font-size: calc(0.95rem * var(--echelle));
+  line-height: 1.5;
+  max-width: 48rem;
+}
+
+.justification .j-action {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: bold;
+  color: var(--accent);
+}
+.justification .j-règle { margin-top: var(--sp-1); }
+.justification .j-code {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  background: var(--panneau-2);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-1);
+  padding: 0 var(--sp-1);
+  color: var(--accent);
+  margin-right: var(--sp-2);
+}
+.justification .j-def {
+  display: block;
+  color: var(--texte-doux);
+  font-size: 0.92em;
+  font-weight: normal;
+}
+.justification .j-conséquence {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+  color: var(--sûr);
+}
+.justification .j-conséquence.négatif { color: var(--mine); }
+
+body.mode-demo .justification { font-size: 1.6rem; max-width: 64rem; }
+
+/* compteurs lisibles en vidéoprojection */
+#compteur-coups, #live-etat, #duel-etat {
+  font-family: var(--font-mono);
+  font-size: calc(1rem * var(--echelle));
+  font-weight: bold;
+}
+
+/* ---- contrôles en carte (P1-11) */
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 var(--sp-4);
+  padding: var(--sp-3);
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-4);
+}
+
+/* ---- boutons à 3 niveaux d'action (A4) + danger-fantôme ;
+ * états hover (couleur dédiée), focus-visible, disabled */
+button {
+  font: inherit;
+  font-size: var(--fs-15);
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  background: var(--accent);
+  color: var(--texte-sur-accent);
+  border: 1px solid transparent;
+  border-radius: var(--r-3);
+  padding: var(--sp-2) var(--sp-4);
+  cursor: pointer;
+  box-shadow: var(--ombre-1);
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+              color 0.15s ease;
+}
+
+.btn-primaire { background: var(--accent); color: var(--texte-sur-accent); }
+.btn-primaire:hover { background: var(--accent-hover); }
+
+.btn-secondaire {
+  background: var(--panneau);
+  border-color: var(--bord);
+  color: var(--texte);
+  box-shadow: none;
+}
+.btn-secondaire:hover {
+  border-color: var(--accent);
+  background: var(--panneau-2);
+}
+
+.btn-fantôme {
+  background: transparent;
+  border-color: var(--bord);
+  color: var(--texte);
+  box-shadow: none;
+}
+.btn-fantôme:hover { background: var(--panneau); }
+
+/* « coup fatal » : l'action destructive, en fantôme rouge */
+.btn-danger-fantôme {
+  background: transparent;
+  border-color: var(--mine);
+  color: var(--mine);
+  box-shadow: none;
+}
+.btn-danger-fantôme:hover { background: var(--hover-mine); }
+
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+input {
+  font: inherit;
+  font-size: var(--fs-15);
+  background: var(--panneau);
+  color: var(--texte);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-2);
+  padding: var(--sp-1);
+}
+input[type="number"] { width: 4.5rem; }
+input[type="range"] { padding: 0; }
+input[type="checkbox"] { width: auto; }
+
+/* légende des couleurs de la vue analyse */
+.légende {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-12);
+  color: var(--aide);
+  flex-basis: 100%;
+}
+
+.pastille {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: var(--r-1);
+  margin-left: var(--sp-1);
+}
+.pastille.sure { background: var(--sûr); }
+.pastille.mine {
+  background: var(--mine-fond);
+  outline: 2px solid var(--mine);
+}
+.pastille.frontière { outline: 2px dashed var(--accent); }
+.pastille.h-low { background: var(--h-low); margin-left: var(--sp-2); }
+.pastille.h-mid { background: var(--h-mid); }
+.pastille.h-high {
+  background: var(--h-high);
+  background-image: repeating-linear-gradient(45deg,
+    rgba(0, 0, 0, 0.3) 0 3px, transparent 3px 6px);
+}
+
+/* ---- benchmarks (A6) : hero chiffré, cartes à barres, tables en dessous */
+.bench-hero {
+  padding: var(--sp-6) 0;
+  margin-bottom: var(--sp-6);
+  border-bottom: 1px solid var(--bord);
+}
+.bench-chiffre {
+  font-family: var(--font-mono);
+  font-size: var(--fs-57);
+  font-weight: bold;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1;
+}
+.bench-libellé {
+  font-size: var(--fs-15);
+  color: var(--texte-doux);
+  margin: var(--sp-3) 0 0;
+  max-width: 46rem;
+}
+
+.bench-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-8);
+}
+.bench-carte {
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-4);
+  box-shadow: var(--ombre-1);
+  padding: var(--sp-4);
+}
+.bench-carte h3 { margin: 0 0 var(--sp-3); }
+.bench-seeds {
+  color: var(--aide);
+  font-weight: normal;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+}
+
+.barre {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+.barre-nom {
+  flex: 0 0 5.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  color: var(--texte-doux);
+}
+.barre-track {
+  flex: 1;
+  height: 10px;
+  background: var(--case-révélée);
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+.barre-fill { height: 100%; border-radius: var(--r-full); }
+.barre-fill.accent { background: var(--accent); }
+.barre-fill.gris { background: var(--texte-doux); }
+.barre-pct {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+}
+
+/* tables brutes conservées sous les cartes (accessibilité) */
+.bench-détail h3 {
+  margin: var(--sp-8) 0 var(--sp-2);
+  color: var(--texte-doux);
+}
+.bench-détail h4 { margin: var(--sp-6) 0 0; color: var(--texte-doux); }
+
+table { border-collapse: collapse; margin: var(--sp-2) 0 var(--sp-6); }
+th, td {
+  border: 1px solid var(--bord);
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  font-size: var(--fs-12);
+}
+
+/* ---- états vides guidés (A7) : carte + icône + commande */
+.état-vide {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-6) var(--sp-4);
+  margin: var(--sp-4) 0;
+  border: 1px dashed var(--bord-fort);
+  border-radius: var(--r-4);
+  color: var(--aide);
+  max-width: 46rem;
+}
+.état-vide .icône { color: var(--accent); width: 1.6em; height: 1.6em; }
+.état-vide code {
+  background: var(--panneau);
+  padding: 0.1rem 0.3rem;
+  border-radius: var(--r-1);
+}
+
+.ligne { display: flex; gap: var(--sp-12); flex-wrap: wrap; }
+
+.stratégies {
+  margin-top: var(--sp-12);
+  padding: var(--sp-4) var(--sp-6);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-4);
+  background: var(--panneau);
+  max-width: 50rem;
+}
+.stratégies h3 { margin: 0 0 var(--sp-3); }
+.stratégies code {
+  background: var(--panneau-2);
+  padding: 0.1rem 0.3rem;
+  border-radius: var(--r-1);
+}
+
+footer {
+  margin-top: var(--sp-12);
+  padding: var(--sp-4) var(--sp-6);
+  border-top: 1px solid var(--bord);
+  color: var(--aide);
+  font-size: var(--fs-12);
+}
+footer a { color: var(--accent); }
+footer p { margin: 0; }
+.note-locale-p {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+.note-locale-p .icône { color: var(--sûr); }
+
+/* focus clavier toujours visible (accessibilité) */
+.tab:focus-visible,
+button:focus-visible,
+input:focus-visible,
+#liste-parties li:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* contraste renforcé demandé par le système : focus plus épais */
+@media (prefers-contrast: more) {
+  .tab:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  #liste-parties li:focus-visible { outline-width: 4px; }
+}
+
+/* responsive (P2-16) : hero et panneaux qui s'empilent en étroit */
+@media (max-width: 920px) {
+  header { flex-wrap: wrap; gap: var(--sp-3); }
+  #replay.actif { flex-direction: column; }
+  .hero-titre { font-size: var(--fs-37); }
+  .hero { padding-left: 0; padding-right: 0; }
+}
+
+/* respect de prefers-reduced-motion : aucune transition ni animation */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

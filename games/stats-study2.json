@@ -1,1 +1,1934 @@
-[object Object]
+{
+  "version": 1,
+  "kind": "stats-study2",
+  "solver": "classic",
+  "grids": [
+    {
+      "grid": "9x9",
+      "width": 9,
+      "height": 9,
+      "games": 100,
+      "stride": 1,
+      "points": [
+        {
+          "n": 1,
+          "density_pct": 1.2345679012345678,
+          "wins": 100,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.0799198750173673
+        },
+        {
+          "n": 2,
+          "density_pct": 2.4691358024691357,
+          "wins": 100,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.10117999999783933
+        },
+        {
+          "n": 3,
+          "density_pct": 3.7037037037037037,
+          "wins": 100,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.1505012500565499
+        },
+        {
+          "n": 4,
+          "density_pct": 4.938271604938271,
+          "wins": 100,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.2170529590221122
+        },
+        {
+          "n": 5,
+          "density_pct": 6.172839506172839,
+          "wins": 100,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.3433338750619441
+        },
+        {
+          "n": 6,
+          "density_pct": 7.407407407407407,
+          "wins": 100,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.5144633749732748
+        },
+        {
+          "n": 7,
+          "density_pct": 8.641975308641975,
+          "wins": 100,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.8360371659509838
+        },
+        {
+          "n": 8,
+          "density_pct": 9.876543209876543,
+          "wins": 98,
+          "win_rate_pct": 98.0,
+          "duration_s": 1.1703915839316323
+        },
+        {
+          "n": 9,
+          "density_pct": 11.11111111111111,
+          "wins": 96,
+          "win_rate_pct": 96.0,
+          "duration_s": 1.4989257920533419
+        },
+        {
+          "n": 10,
+          "density_pct": 12.345679012345679,
+          "wins": 94,
+          "win_rate_pct": 94.0,
+          "duration_s": 1.768351792008616
+        },
+        {
+          "n": 11,
+          "density_pct": 13.580246913580247,
+          "wins": 94,
+          "win_rate_pct": 94.0,
+          "duration_s": 2.259622541954741
+        },
+        {
+          "n": 12,
+          "density_pct": 14.814814814814815,
+          "wins": 93,
+          "win_rate_pct": 93.0,
+          "duration_s": 2.704366333899088
+        },
+        {
+          "n": 13,
+          "density_pct": 16.049382716049383,
+          "wins": 90,
+          "win_rate_pct": 90.0,
+          "duration_s": 3.24423766694963
+        },
+        {
+          "n": 14,
+          "density_pct": 17.28395061728395,
+          "wins": 85,
+          "win_rate_pct": 85.0,
+          "duration_s": 3.5415823749499395
+        },
+        {
+          "n": 15,
+          "density_pct": 18.51851851851852,
+          "wins": 78,
+          "win_rate_pct": 78.0,
+          "duration_s": 3.5687795829726383
+        },
+        {
+          "n": 16,
+          "density_pct": 19.753086419753085,
+          "wins": 76,
+          "win_rate_pct": 76.0,
+          "duration_s": 3.5987544589443132
+        },
+        {
+          "n": 17,
+          "density_pct": 20.987654320987655,
+          "wins": 71,
+          "win_rate_pct": 71.0,
+          "duration_s": 3.591439125011675
+        },
+        {
+          "n": 18,
+          "density_pct": 22.22222222222222,
+          "wins": 61,
+          "win_rate_pct": 61.0,
+          "duration_s": 3.4288826670963317
+        },
+        {
+          "n": 19,
+          "density_pct": 23.45679012345679,
+          "wins": 52,
+          "win_rate_pct": 52.0,
+          "duration_s": 2.764685667003505
+        },
+        {
+          "n": 20,
+          "density_pct": 24.691358024691358,
+          "wins": 38,
+          "win_rate_pct": 38.0,
+          "duration_s": 2.6321641659596935
+        },
+        {
+          "n": 21,
+          "density_pct": 25.925925925925927,
+          "wins": 28,
+          "win_rate_pct": 28.0,
+          "duration_s": 2.313561499933712
+        },
+        {
+          "n": 22,
+          "density_pct": 27.160493827160494,
+          "wins": 21,
+          "win_rate_pct": 21.0,
+          "duration_s": 2.0291442499728873
+        },
+        {
+          "n": 23,
+          "density_pct": 28.395061728395063,
+          "wins": 19,
+          "win_rate_pct": 19.0,
+          "duration_s": 1.8070590829011053
+        },
+        {
+          "n": 24,
+          "density_pct": 29.62962962962963,
+          "wins": 14,
+          "win_rate_pct": 14.0,
+          "duration_s": 1.6404277089750394
+        },
+        {
+          "n": 25,
+          "density_pct": 30.864197530864196,
+          "wins": 8,
+          "win_rate_pct": 8.0,
+          "duration_s": 1.5483584160683677
+        },
+        {
+          "n": 26,
+          "density_pct": 32.098765432098766,
+          "wins": 7,
+          "win_rate_pct": 7.0,
+          "duration_s": 1.3315479169832543
+        },
+        {
+          "n": 27,
+          "density_pct": 33.333333333333336,
+          "wins": 4,
+          "win_rate_pct": 4.0,
+          "duration_s": 1.178722667042166
+        },
+        {
+          "n": 28,
+          "density_pct": 34.5679012345679,
+          "wins": 4,
+          "win_rate_pct": 4.0,
+          "duration_s": 0.9871180830523372
+        },
+        {
+          "n": 29,
+          "density_pct": 35.80246913580247,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.8248764580348507
+        },
+        {
+          "n": 30,
+          "density_pct": 37.03703703703704,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.799444374977611
+        },
+        {
+          "n": 31,
+          "density_pct": 38.27160493827161,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.7473297499818727
+        },
+        {
+          "n": 32,
+          "density_pct": 39.50617283950617,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.5949208750389516
+        },
+        {
+          "n": 33,
+          "density_pct": 40.74074074074074,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.5144372499780729
+        },
+        {
+          "n": 34,
+          "density_pct": 41.97530864197531,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.48110837501008064
+        },
+        {
+          "n": 35,
+          "density_pct": 43.20987654320987,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4471121249953285
+        },
+        {
+          "n": 36,
+          "density_pct": 44.44444444444444,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4312665000325069
+        },
+        {
+          "n": 37,
+          "density_pct": 45.67901234567901,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4346546250162646
+        },
+        {
+          "n": 38,
+          "density_pct": 46.91358024691358,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4574768340680748
+        },
+        {
+          "n": 39,
+          "density_pct": 48.148148148148145,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4447791670681909
+        },
+        {
+          "n": 40,
+          "density_pct": 49.382716049382715,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.421254666056484
+        },
+        {
+          "n": 41,
+          "density_pct": 50.617283950617285,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4112624580739066
+        },
+        {
+          "n": 42,
+          "density_pct": 51.851851851851855,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4025229159742594
+        },
+        {
+          "n": 43,
+          "density_pct": 53.08641975308642,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3526135830907151
+        },
+        {
+          "n": 44,
+          "density_pct": 54.32098765432099,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3237042090622708
+        },
+        {
+          "n": 45,
+          "density_pct": 55.55555555555556,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.31157516594976187
+        },
+        {
+          "n": 46,
+          "density_pct": 56.79012345679013,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2938569999532774
+        },
+        {
+          "n": 47,
+          "density_pct": 58.02469135802469,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.29811295797117054
+        },
+        {
+          "n": 48,
+          "density_pct": 59.25925925925926,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.28668074996676296
+        },
+        {
+          "n": 49,
+          "density_pct": 60.49382716049383,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2677726250840351
+        },
+        {
+          "n": 50,
+          "density_pct": 61.72839506172839,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2670106659643352
+        },
+        {
+          "n": 51,
+          "density_pct": 62.96296296296296,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2631998750148341
+        },
+        {
+          "n": 52,
+          "density_pct": 64.19753086419753,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2588867499725893
+        },
+        {
+          "n": 53,
+          "density_pct": 65.4320987654321,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.27527500002179295
+        },
+        {
+          "n": 54,
+          "density_pct": 66.66666666666667,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2566237080609426
+        },
+        {
+          "n": 55,
+          "density_pct": 67.90123456790124,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.25181787495967
+        },
+        {
+          "n": 56,
+          "density_pct": 69.1358024691358,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2481745829572901
+        },
+        {
+          "n": 57,
+          "density_pct": 70.37037037037037,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2420414169318974
+        },
+        {
+          "n": 58,
+          "density_pct": 71.60493827160494,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.23367483401671052
+        },
+        {
+          "n": 59,
+          "density_pct": 72.8395061728395,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.22955237503629178
+        },
+        {
+          "n": 60,
+          "density_pct": 74.07407407407408,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.22300920798443258
+        },
+        {
+          "n": 61,
+          "density_pct": 75.30864197530865,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.21473670902196318
+        },
+        {
+          "n": 62,
+          "density_pct": 76.54320987654322,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2125751250423491
+        },
+        {
+          "n": 63,
+          "density_pct": 77.77777777777777,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.21286595799028873
+        },
+        {
+          "n": 64,
+          "density_pct": 79.01234567901234,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2054009169805795
+        },
+        {
+          "n": 65,
+          "density_pct": 80.24691358024691,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.20513662497978657
+        },
+        {
+          "n": 66,
+          "density_pct": 81.48148148148148,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.1985326249850914
+        },
+        {
+          "n": 67,
+          "density_pct": 82.71604938271605,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.18606045900378376
+        },
+        {
+          "n": 68,
+          "density_pct": 83.95061728395062,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.1801248340634629
+        },
+        {
+          "n": 69,
+          "density_pct": 85.18518518518519,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.1729465409880504
+        },
+        {
+          "n": 70,
+          "density_pct": 86.41975308641975,
+          "wins": 1,
+          "win_rate_pct": 1.0,
+          "duration_s": 0.1717256250558421
+        },
+        {
+          "n": 71,
+          "density_pct": 87.65432098765432,
+          "wins": 7,
+          "win_rate_pct": 7.0,
+          "duration_s": 0.15756058308761567
+        },
+        {
+          "n": 72,
+          "density_pct": 88.88888888888889,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.19921416591387242
+        },
+        {
+          "n": 73,
+          "density_pct": 90.12345679012346,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.20287983294110745
+        },
+        {
+          "n": 74,
+          "density_pct": 91.35802469135803,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.19893879198934883
+        },
+        {
+          "n": 75,
+          "density_pct": 92.5925925925926,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.19911779090762138
+        },
+        {
+          "n": 76,
+          "density_pct": 93.82716049382717,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2014570840401575
+        },
+        {
+          "n": 77,
+          "density_pct": 95.06172839506173,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.20125679194461554
+        },
+        {
+          "n": 78,
+          "density_pct": 96.29629629629629,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.20348570891655982
+        },
+        {
+          "n": 79,
+          "density_pct": 97.53086419753086,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.202595749986358
+        },
+        {
+          "n": 80,
+          "density_pct": 98.76543209876543,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.20146862498950213
+        },
+        {
+          "n": 81,
+          "density_pct": 100.0,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.1958008329384029
+        }
+      ],
+      "duration_s": 67.27278841601219
+    },
+    {
+      "grid": "16x16",
+      "width": 16,
+      "height": 16,
+      "games": 40,
+      "stride": 2,
+      "points": [
+        {
+          "n": 1,
+          "density_pct": 0.390625,
+          "wins": 40,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.09443441592156887
+        },
+        {
+          "n": 3,
+          "density_pct": 1.171875,
+          "wins": 40,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.11754716595169157
+        },
+        {
+          "n": 5,
+          "density_pct": 1.953125,
+          "wins": 40,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.17694720800500363
+        },
+        {
+          "n": 7,
+          "density_pct": 2.734375,
+          "wins": 40,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.31233950005844235
+        },
+        {
+          "n": 9,
+          "density_pct": 3.515625,
+          "wins": 40,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.36712816602084786
+        },
+        {
+          "n": 11,
+          "density_pct": 4.296875,
+          "wins": 40,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.5600307499989867
+        },
+        {
+          "n": 13,
+          "density_pct": 5.078125,
+          "wins": 40,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.9231749579776078
+        },
+        {
+          "n": 15,
+          "density_pct": 5.859375,
+          "wins": 40,
+          "win_rate_pct": 100.0,
+          "duration_s": 1.3720203340053558
+        },
+        {
+          "n": 17,
+          "density_pct": 6.640625,
+          "wins": 39,
+          "win_rate_pct": 97.5,
+          "duration_s": 2.567633750033565
+        },
+        {
+          "n": 19,
+          "density_pct": 7.421875,
+          "wins": 39,
+          "win_rate_pct": 97.5,
+          "duration_s": 3.438462874968536
+        },
+        {
+          "n": 21,
+          "density_pct": 8.203125,
+          "wins": 39,
+          "win_rate_pct": 97.5,
+          "duration_s": 6.024838792043738
+        },
+        {
+          "n": 23,
+          "density_pct": 8.984375,
+          "wins": 39,
+          "win_rate_pct": 97.5,
+          "duration_s": 9.616186458966695
+        },
+        {
+          "n": 25,
+          "density_pct": 9.765625,
+          "wins": 39,
+          "win_rate_pct": 97.5,
+          "duration_s": 16.064019415993243
+        },
+        {
+          "n": 27,
+          "density_pct": 10.546875,
+          "wins": 39,
+          "win_rate_pct": 97.5,
+          "duration_s": 21.444493041955866
+        },
+        {
+          "n": 29,
+          "density_pct": 11.328125,
+          "wins": 38,
+          "win_rate_pct": 95.0,
+          "duration_s": 25.292158624972217
+        },
+        {
+          "n": 31,
+          "density_pct": 12.109375,
+          "wins": 36,
+          "win_rate_pct": 90.0,
+          "duration_s": 29.634723084047437
+        },
+        {
+          "n": 33,
+          "density_pct": 12.890625,
+          "wins": 36,
+          "win_rate_pct": 90.0,
+          "duration_s": 34.25335366697982
+        },
+        {
+          "n": 35,
+          "density_pct": 13.671875,
+          "wins": 35,
+          "win_rate_pct": 87.5,
+          "duration_s": 40.42835645808373
+        },
+        {
+          "n": 37,
+          "density_pct": 14.453125,
+          "wins": 34,
+          "win_rate_pct": 85.0,
+          "duration_s": 50.94152079208288
+        },
+        {
+          "n": 39,
+          "density_pct": 15.234375,
+          "wins": 34,
+          "win_rate_pct": 85.0,
+          "duration_s": 48.009749000077136
+        },
+        {
+          "n": 41,
+          "density_pct": 16.015625,
+          "wins": 34,
+          "win_rate_pct": 85.0,
+          "duration_s": 55.523272832972
+        },
+        {
+          "n": 43,
+          "density_pct": 16.796875,
+          "wins": 33,
+          "win_rate_pct": 82.5,
+          "duration_s": 59.7108877080027
+        },
+        {
+          "n": 45,
+          "density_pct": 17.578125,
+          "wins": 30,
+          "win_rate_pct": 75.0,
+          "duration_s": 52.435384874930605
+        },
+        {
+          "n": 47,
+          "density_pct": 18.359375,
+          "wins": 29,
+          "win_rate_pct": 72.5,
+          "duration_s": 52.44993724999949
+        },
+        {
+          "n": 49,
+          "density_pct": 19.140625,
+          "wins": 22,
+          "win_rate_pct": 55.0,
+          "duration_s": 51.02966949995607
+        },
+        {
+          "n": 51,
+          "density_pct": 19.921875,
+          "wins": 22,
+          "win_rate_pct": 55.0,
+          "duration_s": 48.47372112493031
+        },
+        {
+          "n": 53,
+          "density_pct": 20.703125,
+          "wins": 18,
+          "win_rate_pct": 45.0,
+          "duration_s": 43.94424516696017
+        },
+        {
+          "n": 55,
+          "density_pct": 21.484375,
+          "wins": 15,
+          "win_rate_pct": 37.5,
+          "duration_s": 37.30532729101833
+        },
+        {
+          "n": 57,
+          "density_pct": 22.265625,
+          "wins": 17,
+          "win_rate_pct": 42.5,
+          "duration_s": 33.3069352080347
+        },
+        {
+          "n": 59,
+          "density_pct": 23.046875,
+          "wins": 13,
+          "win_rate_pct": 32.5,
+          "duration_s": 29.480427458067425
+        },
+        {
+          "n": 61,
+          "density_pct": 23.828125,
+          "wins": 9,
+          "win_rate_pct": 22.5,
+          "duration_s": 27.724441916914657
+        },
+        {
+          "n": 63,
+          "density_pct": 24.609375,
+          "wins": 6,
+          "win_rate_pct": 15.0,
+          "duration_s": 20.11712275003083
+        },
+        {
+          "n": 65,
+          "density_pct": 25.390625,
+          "wins": 5,
+          "win_rate_pct": 12.5,
+          "duration_s": 13.711750042042695
+        },
+        {
+          "n": 67,
+          "density_pct": 26.171875,
+          "wins": 4,
+          "win_rate_pct": 10.0,
+          "duration_s": 11.106841415981762
+        },
+        {
+          "n": 69,
+          "density_pct": 26.953125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 8.037675000028685
+        },
+        {
+          "n": 71,
+          "density_pct": 27.734375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 4.211776707903482
+        },
+        {
+          "n": 73,
+          "density_pct": 28.515625,
+          "wins": 1,
+          "win_rate_pct": 2.5,
+          "duration_s": 4.241400250000879
+        },
+        {
+          "n": 75,
+          "density_pct": 29.296875,
+          "wins": 1,
+          "win_rate_pct": 2.5,
+          "duration_s": 4.915456749964505
+        },
+        {
+          "n": 77,
+          "density_pct": 30.078125,
+          "wins": 1,
+          "win_rate_pct": 2.5,
+          "duration_s": 5.136231999960728
+        },
+        {
+          "n": 79,
+          "density_pct": 30.859375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 2.063876625034027
+        },
+        {
+          "n": 81,
+          "density_pct": 31.640625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.8815747090848163
+        },
+        {
+          "n": 83,
+          "density_pct": 32.421875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.6461780000245199
+        },
+        {
+          "n": 85,
+          "density_pct": 33.203125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.6943102920195088
+        },
+        {
+          "n": 87,
+          "density_pct": 33.984375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.29072162497323
+        },
+        {
+          "n": 89,
+          "density_pct": 34.765625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.991146459011361
+        },
+        {
+          "n": 91,
+          "density_pct": 35.546875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.8864586669951677
+        },
+        {
+          "n": 93,
+          "density_pct": 36.328125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.8056770419934765
+        },
+        {
+          "n": 95,
+          "density_pct": 37.109375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.8489549580262974
+        },
+        {
+          "n": 97,
+          "density_pct": 37.890625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.8725990829989314
+        },
+        {
+          "n": 99,
+          "density_pct": 38.671875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.354772457969375
+        },
+        {
+          "n": 101,
+          "density_pct": 39.453125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.6910314579727128
+        },
+        {
+          "n": 103,
+          "density_pct": 40.234375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.7573364590061828
+        },
+        {
+          "n": 105,
+          "density_pct": 41.015625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.828369333059527
+        },
+        {
+          "n": 107,
+          "density_pct": 41.796875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.6770635829307139
+        },
+        {
+          "n": 109,
+          "density_pct": 42.578125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.6781531670130789
+        },
+        {
+          "n": 111,
+          "density_pct": 43.359375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.601721707964316
+        },
+        {
+          "n": 113,
+          "density_pct": 44.140625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.6268342080293223
+        },
+        {
+          "n": 115,
+          "density_pct": 44.921875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.5527967909583822
+        },
+        {
+          "n": 117,
+          "density_pct": 45.703125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.532140374998562
+        },
+        {
+          "n": 119,
+          "density_pct": 46.484375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.5070165840443224
+        },
+        {
+          "n": 121,
+          "density_pct": 47.265625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.45950166694819927
+        },
+        {
+          "n": 123,
+          "density_pct": 48.046875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.495886666001752
+        },
+        {
+          "n": 125,
+          "density_pct": 48.828125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.48756920802406967
+        },
+        {
+          "n": 127,
+          "density_pct": 49.609375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4819082079920918
+        },
+        {
+          "n": 129,
+          "density_pct": 50.390625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4388632080517709
+        },
+        {
+          "n": 131,
+          "density_pct": 51.171875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.45370733295567334
+        },
+        {
+          "n": 133,
+          "density_pct": 51.953125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.44310416595544666
+        },
+        {
+          "n": 135,
+          "density_pct": 52.734375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4297206250485033
+        },
+        {
+          "n": 137,
+          "density_pct": 53.515625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.44192366709467024
+        },
+        {
+          "n": 139,
+          "density_pct": 54.296875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.47079908300656825
+        },
+        {
+          "n": 141,
+          "density_pct": 55.078125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4184781250078231
+        },
+        {
+          "n": 143,
+          "density_pct": 55.859375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4070353750139475
+        },
+        {
+          "n": 145,
+          "density_pct": 56.640625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.40973383304663
+        },
+        {
+          "n": 147,
+          "density_pct": 57.421875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3858606250723824
+        },
+        {
+          "n": 149,
+          "density_pct": 58.203125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3657399999210611
+        },
+        {
+          "n": 151,
+          "density_pct": 58.984375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.36784183396957815
+        },
+        {
+          "n": 153,
+          "density_pct": 59.765625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3650036660255864
+        },
+        {
+          "n": 155,
+          "density_pct": 60.546875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3618879159912467
+        },
+        {
+          "n": 157,
+          "density_pct": 61.328125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3478762499289587
+        },
+        {
+          "n": 159,
+          "density_pct": 62.109375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.32523154094815254
+        },
+        {
+          "n": 161,
+          "density_pct": 62.890625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3371505419490859
+        },
+        {
+          "n": 163,
+          "density_pct": 63.671875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.31829279207158834
+        },
+        {
+          "n": 165,
+          "density_pct": 64.453125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3415309169795364
+        },
+        {
+          "n": 167,
+          "density_pct": 65.234375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.31600250001065433
+        },
+        {
+          "n": 169,
+          "density_pct": 66.015625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3044660419691354
+        },
+        {
+          "n": 171,
+          "density_pct": 66.796875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.30506962502840906
+        },
+        {
+          "n": 173,
+          "density_pct": 67.578125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.30076170805841684
+        },
+        {
+          "n": 175,
+          "density_pct": 68.359375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.29012962500564754
+        },
+        {
+          "n": 177,
+          "density_pct": 69.140625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.27199704200029373
+        },
+        {
+          "n": 179,
+          "density_pct": 69.921875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2766628749668598
+        },
+        {
+          "n": 181,
+          "density_pct": 70.703125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2634273750009015
+        },
+        {
+          "n": 183,
+          "density_pct": 71.484375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.26091241696849465
+        },
+        {
+          "n": 185,
+          "density_pct": 72.265625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.26293641701340675
+        },
+        {
+          "n": 187,
+          "density_pct": 73.046875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.25527633307501674
+        },
+        {
+          "n": 189,
+          "density_pct": 73.828125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2579587079817429
+        },
+        {
+          "n": 191,
+          "density_pct": 74.609375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2544348749797791
+        },
+        {
+          "n": 193,
+          "density_pct": 75.390625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.24472370801959187
+        },
+        {
+          "n": 195,
+          "density_pct": 76.171875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.244074665941298
+        },
+        {
+          "n": 197,
+          "density_pct": 76.953125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.25453504093457013
+        },
+        {
+          "n": 199,
+          "density_pct": 77.734375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.24303491692990065
+        },
+        {
+          "n": 201,
+          "density_pct": 78.515625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.23686729208566248
+        },
+        {
+          "n": 203,
+          "density_pct": 79.296875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.23548454197589308
+        },
+        {
+          "n": 205,
+          "density_pct": 80.078125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.23383504198864102
+        },
+        {
+          "n": 207,
+          "density_pct": 80.859375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2305514159379527
+        },
+        {
+          "n": 209,
+          "density_pct": 81.640625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.22375666699372232
+        },
+        {
+          "n": 211,
+          "density_pct": 82.421875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.222779875039123
+        },
+        {
+          "n": 213,
+          "density_pct": 83.203125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.226616624975577
+        },
+        {
+          "n": 215,
+          "density_pct": 83.984375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2225165410200134
+        },
+        {
+          "n": 217,
+          "density_pct": 84.765625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.22376679198350757
+        },
+        {
+          "n": 219,
+          "density_pct": 85.546875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.23597704200074077
+        },
+        {
+          "n": 221,
+          "density_pct": 86.328125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.22149641602300107
+        },
+        {
+          "n": 223,
+          "density_pct": 87.109375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.21886608307249844
+        },
+        {
+          "n": 225,
+          "density_pct": 87.890625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.22741866705473512
+        },
+        {
+          "n": 227,
+          "density_pct": 88.671875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.21536312508396804
+        },
+        {
+          "n": 229,
+          "density_pct": 89.453125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.22496454196516424
+        },
+        {
+          "n": 231,
+          "density_pct": 90.234375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2153195000719279
+        },
+        {
+          "n": 233,
+          "density_pct": 91.015625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.20876191603019834
+        },
+        {
+          "n": 235,
+          "density_pct": 91.796875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.19671316700987518
+        },
+        {
+          "n": 237,
+          "density_pct": 92.578125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.19942720793187618
+        },
+        {
+          "n": 239,
+          "density_pct": 93.359375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.1934231659397483
+        },
+        {
+          "n": 241,
+          "density_pct": 94.140625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.18645041598938406
+        },
+        {
+          "n": 243,
+          "density_pct": 94.921875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.18379599996842444
+        },
+        {
+          "n": 245,
+          "density_pct": 95.703125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.18281299993395805
+        },
+        {
+          "n": 247,
+          "density_pct": 96.484375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.24589541705790907
+        },
+        {
+          "n": 249,
+          "density_pct": 97.265625,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2503416669787839
+        },
+        {
+          "n": 251,
+          "density_pct": 98.046875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.25113562506157905
+        },
+        {
+          "n": 253,
+          "density_pct": 98.828125,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2470434580463916
+        },
+        {
+          "n": 255,
+          "density_pct": 99.609375,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.24166558403521776
+        },
+        {
+          "n": 256,
+          "density_pct": 100.0,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.23976000002585351
+        }
+      ],
+      "duration_s": 895.6973847500049
+    },
+    {
+      "grid": "30x16",
+      "width": 30,
+      "height": 16,
+      "games": 20,
+      "stride": 8,
+      "points": [
+        {
+          "n": 1,
+          "density_pct": 0.20833333333333334,
+          "wins": 20,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.08684870903380215
+        },
+        {
+          "n": 9,
+          "density_pct": 1.875,
+          "wins": 20,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.16347704210784286
+        },
+        {
+          "n": 17,
+          "density_pct": 3.5416666666666665,
+          "wins": 20,
+          "win_rate_pct": 100.0,
+          "duration_s": 0.37492750003002584
+        },
+        {
+          "n": 25,
+          "density_pct": 5.208333333333333,
+          "wins": 20,
+          "win_rate_pct": 100.0,
+          "duration_s": 1.112465374986641
+        },
+        {
+          "n": 33,
+          "density_pct": 6.875,
+          "wins": 20,
+          "win_rate_pct": 100.0,
+          "duration_s": 2.931943958043121
+        },
+        {
+          "n": 41,
+          "density_pct": 8.541666666666666,
+          "wins": 20,
+          "win_rate_pct": 100.0,
+          "duration_s": 13.983814084087498
+        },
+        {
+          "n": 49,
+          "density_pct": 10.208333333333334,
+          "wins": 20,
+          "win_rate_pct": 100.0,
+          "duration_s": 39.54307216592133
+        },
+        {
+          "n": 57,
+          "density_pct": 11.875,
+          "wins": 20,
+          "win_rate_pct": 100.0,
+          "duration_s": 88.1447560840752
+        },
+        {
+          "n": 65,
+          "density_pct": 13.541666666666666,
+          "wins": 19,
+          "win_rate_pct": 95.0,
+          "duration_s": 138.80559350003023
+        },
+        {
+          "n": 73,
+          "density_pct": 15.208333333333334,
+          "wins": 18,
+          "win_rate_pct": 90.0,
+          "duration_s": 203.16976075002458
+        },
+        {
+          "n": 81,
+          "density_pct": 16.875,
+          "wins": 17,
+          "win_rate_pct": 85.0,
+          "duration_s": 220.6840735420119
+        },
+        {
+          "n": 89,
+          "density_pct": 18.541666666666668,
+          "wins": 14,
+          "win_rate_pct": 70.0,
+          "duration_s": 225.82774591597263
+        },
+        {
+          "n": 97,
+          "density_pct": 20.208333333333332,
+          "wins": 11,
+          "win_rate_pct": 55.0,
+          "duration_s": 207.7165180000011
+        },
+        {
+          "n": 105,
+          "density_pct": 21.875,
+          "wins": 3,
+          "win_rate_pct": 15.0,
+          "duration_s": 153.61728050000966
+        },
+        {
+          "n": 113,
+          "density_pct": 23.541666666666668,
+          "wins": 7,
+          "win_rate_pct": 35.0,
+          "duration_s": 90.42335495899897
+        },
+        {
+          "n": 121,
+          "density_pct": 25.208333333333332,
+          "wins": 2,
+          "win_rate_pct": 10.0,
+          "duration_s": 42.25462520902511
+        },
+        {
+          "n": 129,
+          "density_pct": 26.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 27.217994374921545
+        },
+        {
+          "n": 137,
+          "density_pct": 28.541666666666668,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 16.884034791961312
+        },
+        {
+          "n": 145,
+          "density_pct": 30.208333333333332,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 5.815692583913915
+        },
+        {
+          "n": 153,
+          "density_pct": 31.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 3.5464382090140134
+        },
+        {
+          "n": 161,
+          "density_pct": 33.541666666666664,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.853757584001869
+        },
+        {
+          "n": 169,
+          "density_pct": 35.208333333333336,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.2774925830308348
+        },
+        {
+          "n": 177,
+          "density_pct": 36.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.1998581250663847
+        },
+        {
+          "n": 185,
+          "density_pct": 38.541666666666664,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.5729834589874372
+        },
+        {
+          "n": 193,
+          "density_pct": 40.208333333333336,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 1.098522833082825
+        },
+        {
+          "n": 201,
+          "density_pct": 41.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.9230824580881745
+        },
+        {
+          "n": 209,
+          "density_pct": 43.541666666666664,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.6741759170545265
+        },
+        {
+          "n": 217,
+          "density_pct": 45.208333333333336,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.5880638750968501
+        },
+        {
+          "n": 225,
+          "density_pct": 46.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.5204474159982055
+        },
+        {
+          "n": 233,
+          "density_pct": 48.541666666666664,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4778227920178324
+        },
+        {
+          "n": 241,
+          "density_pct": 50.208333333333336,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.5094079580157995
+        },
+        {
+          "n": 249,
+          "density_pct": 51.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.49770879198331386
+        },
+        {
+          "n": 257,
+          "density_pct": 53.541666666666664,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.542371749994345
+        },
+        {
+          "n": 265,
+          "density_pct": 55.208333333333336,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.5667830420425162
+        },
+        {
+          "n": 273,
+          "density_pct": 56.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.5915451250039041
+        },
+        {
+          "n": 281,
+          "density_pct": 58.541666666666664,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.4890589580172673
+        },
+        {
+          "n": 289,
+          "density_pct": 60.208333333333336,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.47511374996975064
+        },
+        {
+          "n": 297,
+          "density_pct": 61.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.43243591696955264
+        },
+        {
+          "n": 305,
+          "density_pct": 63.541666666666664,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.40840520907659084
+        },
+        {
+          "n": 313,
+          "density_pct": 65.20833333333333,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.3611297910101712
+        },
+        {
+          "n": 321,
+          "density_pct": 66.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.30090083298273385
+        },
+        {
+          "n": 329,
+          "density_pct": 68.54166666666667,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2944673750316724
+        },
+        {
+          "n": 337,
+          "density_pct": 70.20833333333333,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.288234791951254
+        },
+        {
+          "n": 345,
+          "density_pct": 71.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2732333750464022
+        },
+        {
+          "n": 353,
+          "density_pct": 73.54166666666667,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2574800830334425
+        },
+        {
+          "n": 361,
+          "density_pct": 75.20833333333333,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.25982675002887845
+        },
+        {
+          "n": 369,
+          "density_pct": 76.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2605879169423133
+        },
+        {
+          "n": 377,
+          "density_pct": 78.54166666666667,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2458296250551939
+        },
+        {
+          "n": 385,
+          "density_pct": 80.20833333333333,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.23786800005473197
+        },
+        {
+          "n": 393,
+          "density_pct": 81.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.22641770902555436
+        },
+        {
+          "n": 401,
+          "density_pct": 83.54166666666667,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.21631320798769593
+        },
+        {
+          "n": 409,
+          "density_pct": 85.20833333333333,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.20659241697285324
+        },
+        {
+          "n": 417,
+          "density_pct": 86.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.19480983400717378
+        },
+        {
+          "n": 425,
+          "density_pct": 88.54166666666667,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.18714499997440726
+        },
+        {
+          "n": 433,
+          "density_pct": 90.20833333333333,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.18497662502340972
+        },
+        {
+          "n": 441,
+          "density_pct": 91.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.17824087501503527
+        },
+        {
+          "n": 449,
+          "density_pct": 93.54166666666667,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.16838629194535315
+        },
+        {
+          "n": 457,
+          "density_pct": 95.20833333333333,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.1617027500178665
+        },
+        {
+          "n": 465,
+          "density_pct": 96.875,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.15786962502170354
+        },
+        {
+          "n": 473,
+          "density_pct": 98.54166666666667,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2289587080013007
+        },
+        {
+          "n": 480,
+          "density_pct": 100.0,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "duration_s": 0.2231229159515351
+        }
+      ],
+      "duration_s": 1502.118957958999
+    }
+  ]
+}
