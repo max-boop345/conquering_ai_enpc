@@ -186,7 +186,8 @@
   <section id="live" class="panneau">
     <h2>Partie en direct — solveur classique</h2>
     <p class="sous-titre">Le solveur joue coup par coup sur la grille de votre
-      choix, chaque coup avec sa justification.</p>
+      choix. Chaque coup est expliqué dans le journal, à droite : les coups
+      joués restent affichés et descendent au fil de la partie.</p>
     <div class="controles">
       <label>seed <input id="live-seed" type="number" value="42"></label>
       <label>largeur <input id="live-w" type="number" value="9" min="2" max="40"></label>
@@ -202,9 +203,11 @@
         <h3>Plateau</h3>
         <div id="grille-live" class="grille"></div>
       </div>
-      <div>
-        <h3>Dernier coup du solveur</h3>
-        <div id="live-justification" class="justification"></div>
+      <div id="live-journal">
+        <h3>Coups du solveur <span id="live-historique-taille" class="aide"></span></h3>
+        <p class="aide">Journal coup par coup — le plus récent en haut, les
+          précédents descendent et restent affichés.</p>
+        <div id="live-historique"></div>
       </div>
     </div>
   </section>

@@ -63,6 +63,17 @@ function bombesFinDePartie(result, coup, total) {
   return result.mines || null;
 }
 
+/* Vrai si le payload live porte un coup pas encore affiché dans le journal
+ * (W13) : le serveur renvoie toujours le DERNIER événement — une fois la
+ * partie finie, « un coup » renvoie le même numéro encore et encore. Un
+ * nouveau coup est donc un événement dont le numéro diffère du dernier
+ * déjà affiché ; `data.event` absent (nouvelle partie, zéro coup) n'ajoute
+ * rien. */
+function liveCoupÀAjouter(data, dernierAffiché) {
+  if (!data || !data.event || data.event.move === undefined) return false;
+  return data.event.move !== dernierAffiché;
+}
+
 /* Cran de heatmap (W08, refonte §3.3) : 3 niveaux discrets au lieu du dégradé
  * continu clampe à 0.5. On renvoie la classe CSS du cran (h-low / h-mid /
  * h-high) : la couleur vient des tokens --h-* (remappés par body.daltonien)
@@ -683,6 +694,7 @@ function initUI(statique) {
   /* ---------- live (W13) ---------- */
   var liveAuto = null;
   var liveJS = null;
+  var liveDernierCoup = null;   /* numéro du dernier coup affiché au journal */
 
   /* Arrête la lecture auto (statique ou locale) et réinitialise le bouton. */
   function stopperLiveAuto() {
@@ -704,17 +716,54 @@ function initUI(statique) {
     };
   }
 
+  /* Vide le journal des coups et son compteur — nouvelle partie. */
+  function liveRéinitialiserJournal() {
+    liveDernierCoup = null;
+    var historique = document.getElementById("live-historique");
+    if (historique) {
+      historique.innerHTML = '<p class="aide état-attente">Aucun coup joué — ' +
+        "« un coup » ou « lecture auto » : chaque explication restera affichée ici.</p>";
+    }
+    var taille = document.getElementById("live-historique-taille");
+    if (taille) taille.textContent = "";
+  }
+
+  /* Met à jour le plateau, l'état et le journal des coups : un coup pas
+   * encore affiché est ajouté EN HAUT de la colonne — les précédents
+   * descendent et restent affichés. Si le journal a été fait défiler,
+   * la position de lecture est préservée malgré l'insertion au-dessus. */
   function liveMAJ(data) {
     document.getElementById("grille-live").innerHTML =
       overlayBadge(data.state) + gridHtml(data.view, data.mines);
     document.getElementById("live-etat").textContent =
       texteSûr(data.state) + " · " + texteSûr(data.moves) + " coups";
-    document.getElementById("live-justification").innerHTML =
-      data.event ? justificationHtml(data.event) : "—";
+    if (!liveCoupÀAjouter(data, liveDernierCoup)) return;
+    var historique = document.getElementById("live-historique");
+    if (!historique) return;
+    liveDernierCoup = data.event.move;
+    var enHaut = historique.scrollTop === 0;
+    var récente = historique.querySelector(".j-entrée.récent");
+    if (récente) récente.classList.remove("récent");
+    var attente = historique.querySelector(".état-attente");
+    if (attente) historique.removeChild(attente);
+    var entrée = document.createElement("div");
+    entrée.className = "j-entrée récent";
+    entrée.innerHTML = justificationHtml(data.event);
+    historique.insertBefore(entrée, historique.firstChild);
+    /* en haut : le nouveau coup reste visible ; sinon la lecture reprend où
+     * elle en était, décalée d'autant */
+    if (enHaut) historique.scrollTop = 0;
+    else historique.scrollTop += entrée.offsetHeight;
+    var taille = document.getElementById("live-historique-taille");
+    if (taille) {
+      var n = historique.querySelectorAll(".j-entrée").length;
+      taille.textContent = "— " + n + (n > 1 ? " coups" : " coup");
+    }
   }
 
   document.getElementById("btn-live-new").addEventListener("click", function () {
     var p = lireParams("live");
+    liveRéinitialiserJournal();
     if (statique) {
       try {
         liveJS = new LiveJS(p.jeu.seed, p.jeu.w, p.jeu.h, p.jeu.mines);
@@ -990,8 +1039,8 @@ if (typeof document !== "undefined" && typeof fetch !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { gridHtml, cellHtml, heatColor, heatText, eventSummary,
                      justificationHtml, REGLES_FR, escapeHtml, pctFr,
-                     bombesFinDePartie, trierParties, estPartieDémo,
-                     grilleTaillePx, échelleAjustée,
+                     bombesFinDePartie, liveCoupÀAjouter, trierParties,
+                     estPartieDémo, grilleTaillePx, échelleAjustée,
                      benchmarkHero, benchmarkCarte, benchmarkTable,
                      benchmarkSection, benchmarksSections, overlayBadge,
                      staticUrl, messageErreur, texteSûr };

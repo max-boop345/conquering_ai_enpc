@@ -315,6 +315,53 @@ class TestPasDObjectObject(unittest.TestCase):
         self.assertEqual(sortie.strip(), "false")
 
 
+@unittest.skipUnless(NODE, "node non disponible")
+class TestLiveJournal(unittest.TestCase):
+    """W13 : journal cumulatif du mode live — un coup par entrée, le plus
+    récent en haut, les précédents descendent et restent affichés. Le
+    serveur renvoie toujours le DERNIER événement (y compris une fois la
+    partie finie) : seuls les coups pas encore affichés sont ajoutés."""
+
+    def test_coup_a_ajouter(self):
+        event = {"move": 3, "action": {"kind": "reveal", "x": 2, "y": 3},
+                 "justification": "R02: single-point → (2,3) sûr",
+                 "result": "ok"}
+        script = (
+            "const app = require(" + json.dumps(APP_JS) + ");"
+            "const e = " + json.dumps(event) + ";"
+            "console.log(JSON.stringify(["
+            "app.liveCoupÀAjouter({event: e}, null), "        # premier coup
+            "app.liveCoupÀAjouter({event: e}, 2), "           # coup suivant
+            "app.liveCoupÀAjouter({event: e}, 3), "           # même coup renvoyé (fin)
+            "app.liveCoupÀAjouter({event: null}, null), "     # nouvelle partie
+            "app.liveCoupÀAjouter({event: {action: e.action}}, 0), "  # sans numéro
+            "app.liveCoupÀAjouter(null, 3)]));"
+        )
+        données = json.loads(_node_exec(script, {}))
+        self.assertEqual(données, [True, True, False, False, False, False])
+
+    def test_entrée_journal_explication_complète(self):
+        # chaque entrée du journal est la carte de justification complète :
+        # numéro de coup, règle Rxx avec libellé, conséquence du coup
+        event = {"move": 7, "action": {"kind": "flag", "x": 4, "y": 1},
+                 "justification": "R06: (4,1) minée dans toutes les solutions",
+                 "result": "ok"}
+        script = (
+            "const app = require(" + json.dumps(APP_JS) + ");"
+            "const html = app.justificationHtml(" + json.dumps(event) + ");"
+            "console.log(JSON.stringify({"
+            "coup: html.includes('Coup n°7'), "
+            "règle: html.includes('R06'), "
+            "libellé: html.includes('Classification CSP'), "
+            "conséquence: html.includes('Drapeau posé')}));"
+        )
+        données = json.loads(_node_exec(script, {}))
+        self.assertTrue(données["coup"])
+        self.assertTrue(données["règle"])
+        self.assertTrue(données["libellé"])
+        self.assertTrue(données["conséquence"])
+
+
 class TestAssetsNonCorrompus(unittest.TestCase):
     """Correctif du bug live : des fichiers texte poussés via l'API GitHub
     avaient été remplacés par « [object Object] » (objet sérialisé en

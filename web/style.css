@@ -446,8 +446,33 @@ aside h2 { font-size: var(--fs-19); margin-bottom: var(--sp-3); }
 
 body.mode-demo .justification { font-size: 1.6rem; max-width: 64rem; }
 
+/* ---- journal des coups du mode live : les explications s'accumulent en
+ * colonne sur le côté — le coup le plus récent en haut, les précédents
+ * descendent et restent affichés (défilement vertical quand ça déborde). */
+#live-journal { flex: 1 1 22rem; min-width: 20rem; max-width: 34rem; }
+
+#live-historique {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) 0;
+}
+
+#live-historique .j-entrée .justification { margin-bottom: 0; max-width: none; }
+
+/* le coup en cours garde la barre accent, les précédents s'estompent */
+#live-historique .j-entrée:not(.récent) .justification {
+  border-left-color: var(--bord-fort);
+  opacity: 0.72;
+}
+
+/* état d'attente du journal vide (posé par JS à chaque nouvelle partie) */
+#live-historique .état-attente { margin: 0; }
+
 /* compteurs lisibles en vidéoprojection */
-#compteur-coups, #live-etat, #duel-etat {
+#compteur-coups, #live-etat, #duel-etat, #live-historique-taille {
   font-family: var(--font-mono);
   font-size: calc(1rem * var(--echelle));
   font-weight: bold;
