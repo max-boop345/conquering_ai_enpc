@@ -464,6 +464,12 @@ body.mode-demo .justification { font-size: 1.6rem; max-width: 64rem; }
   padding: var(--sp-1) var(--sp-2) var(--sp-1) 0;
 }
 
+/* flexbox ne doit jamais comprimer les cartes : quand la colonne déborde
+ * elle DÉFILE (overflow-y), les entrées gardent leur hauteur naturelle —
+ * sans ce flex:none, chaque carte s'écrase vers son min-height (2,2rem)
+ * dès que le total dépasse la hauteur max, et le texte se chevauche. */
+.journal-coups > * { flex: none; }
+
 .journal-coups .justification { margin-bottom: 0; max-width: none; }
 
 /* pastille du camp (duel) : You / Solver */
