@@ -23,8 +23,8 @@ class RandomSolver(Solver):
             pos for pos in view.hidden_cells() if not view.is_flagged(pos)
         )
         if not candidates:
-            self.last_justification = "aucune case cachée disponible"
-            return GiveUp("aucune case cachée disponible")
+            self.last_justification = "no hidden cell available"
+            return GiveUp("no hidden cell available")
         pos = self._rng.choice(candidates)
-        self.last_justification = f"guess aléatoire parmi {len(candidates)} cases"
+        self.last_justification = f"random guess among {len(candidates)} cells"
         return Reveal(*pos)

@@ -36,12 +36,12 @@ function voisins(width, height, x, y) {
 
 function Jeu(width, height, minesCount, seed) {
   if (width <= 0 || height <= 0) {
-    throw new Error("dimensions strictement positives requises");
+    throw new Error("strictly positive dimensions required");
   }
   /* Comme game.py : 0 <= mines_count <= width*height à la construction ;
    * le contrôle "placement impossible" n'a lieu qu'au premier coup. */
   if (!(minesCount >= 0) || minesCount > width * height) {
-    throw new Error("nombre de mines invalide");
+    throw new Error("invalid mine count");
   }
   this.width = width;
   this.height = height;
@@ -139,17 +139,17 @@ Jeu.prototype.vue = function () {
 
 Jeu.prototype.révéler = function (x, y) {
   if (this.state !== "playing") {
-    throw new Error("partie terminée (" + this.state + ")");
+    throw new Error("game over (" + this.state + ")");
   }
   if (x < 0 || x >= this.width || y < 0 || y >= this.height) {
-    throw new Error("position hors grille: (" + x + "," + y + ")");
+    throw new Error("position out of grid: (" + x + "," + y + ")");
   }
   var pos = x + "," + y;
   if (this.révélées.has(pos)) {
-    throw new Error("case déjà révélée: (" + x + "," + y + ")");
+    throw new Error("cell already revealed: (" + x + "," + y + ")");
   }
   if (this.drapeaux.has(pos)) {
-    throw new Error("case marquée d'un drapeau: (" + x + "," + y + ")");
+    throw new Error("cell flagged: (" + x + "," + y + ")");
   }
   if (this.mines === null) this._placerMines(x, y);
   if (this.mines.has(pos)) {
@@ -178,25 +178,25 @@ Jeu.prototype.révéler = function (x, y) {
 };
 
 Jeu.prototype.drapeau = function (x, y) {
-  if (this.state !== "playing") throw new Error("partie terminée (" + this.state + ")");
+  if (this.state !== "playing") throw new Error("game over (" + this.state + ")");
   if (x < 0 || x >= this.width || y < 0 || y >= this.height) {
-    throw new Error("position hors grille: (" + x + "," + y + ")");
+    throw new Error("position out of grid: (" + x + "," + y + ")");
   }
   var pos = x + "," + y;
   if (this.révélées.has(pos)) {
-    throw new Error("case déjà révélée: (" + x + "," + y + ")");
+    throw new Error("cell already revealed: (" + x + "," + y + ")");
   }
   if (this.drapeaux.has(pos)) {
-    throw new Error("drapeau déjà posé: (" + x + "," + y + ")");
+    throw new Error("flag already placed: (" + x + "," + y + ")");
   }
   this.drapeaux.add(pos);
 };
 
 Jeu.prototype.retirerDrapeau = function (x, y) {
-  if (this.state !== "playing") throw new Error("partie terminée (" + this.state + ")");
+  if (this.state !== "playing") throw new Error("game over (" + this.state + ")");
   var pos = x + "," + y;
   if (!this.drapeaux.has(pos)) {
-    throw new Error("pas de drapeau en (" + x + "," + y + ")");
+    throw new Error("no flag at (" + x + "," + y + ")");
   }
   this.drapeaux.delete(pos);
 };
@@ -209,10 +209,10 @@ function RunnerJS(jeu, maxMoves, maxRejets) {
   this.maxMoves = maxMoves === undefined ? 10000 : maxMoves;
   this.maxRejets = maxRejets === undefined ? 5 : maxRejets;
   if (!(this.maxMoves > 0)) {
-    throw new Error("max_moves doit être positif");
+    throw new Error("max_moves must be positive");
   }
   if (!(this.maxRejets > 0)) {
-    throw new Error("max_rejections doit être positif");
+    throw new Error("max_rejections must be positive");
   }
   this.events = [];
   this.abandon = false;
@@ -242,7 +242,7 @@ RunnerJS.prototype.appliquer = function (action, justification) {
     if (action.kind === "reveal") this.jeu.révéler(action.x, action.y);
     else if (action.kind === "flag") this.jeu.drapeau(action.x, action.y);
     else if (action.kind === "unflag") this.jeu.retirerDrapeau(action.x, action.y);
-    else throw new Error("kind inconnu: " + action.kind);
+    else throw new Error("unknown kind: " + action.kind);
     this._rejets = 0;
     event.view_after = this.jeu.vue();
     this.events.push(event);
@@ -258,7 +258,7 @@ RunnerJS.prototype.appliquer = function (action, justification) {
       this.events.push({
         move: this.events.length,
         view_before: this.jeu.vue(),
-        action: { kind: "giveup", reason: "trop d'actions illégales" },
+        action: { kind: "giveup", reason: "too many illegal actions" },
         justification: null,
         view_after: this.jeu.vue(),
         result: "gave_up",

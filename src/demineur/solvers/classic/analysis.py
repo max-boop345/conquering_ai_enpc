@@ -21,7 +21,7 @@ class Constraint:
 
     def __post_init__(self):
         if self.count < 0 or self.count > len(self.cells):
-            raise ValueError(f"contrainte impossible: {self.count}/{len(self.cells)}")
+            raise ValueError(f"impossible constraint: {self.count}/{len(self.cells)}")
 
 
 def voisins(view: GameView, pos: Pos) -> list[Pos]:

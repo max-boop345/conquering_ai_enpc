@@ -38,7 +38,7 @@ def deduce(contraintes: list[Constraint]) -> Deduction:
     # provenance[(cells, count)] = justification d'origine de la contrainte
     travail: dict[tuple[frozenset, int], str] = {}
     for c in contraintes:
-        travail.setdefault((c.cells, c.count), "R01: contrainte initiale")
+        travail.setdefault((c.cells, c.count), "R01: initial constraint")
 
     for _ in range(len(travail) * (len(travail) + 1) + 1):
         nouvelles = False
@@ -47,8 +47,8 @@ def deduce(contraintes: list[Constraint]) -> Deduction:
             réduites = cells - mines_connues
             réduit = count - len(cells & mines_connues)
             if réduites and (réduites, réduit) not in travail:
-                prov = "R04: mines connues retranchées"
-                travail[(réduites, réduit)] = f"{prov} [de {origine}]"
+                prov = "R04: known mines subtracted"
+                travail[(réduites, réduit)] = f"{prov} [from {origine}]"
                 nouvelles = True
         # R02 : single-point sur toutes les contraintes (réduites incluses)
         for (cells, count), origine in travail.items():
@@ -56,7 +56,7 @@ def deduce(contraintes: list[Constraint]) -> Deduction:
                 for pos in cells:
                     if pos not in déduction.safe and pos not in mines_connues:
                         règle = "R03" if origine.startswith("R03") else "R02"
-                        déduction.safe[pos] = f"{règle}: → {pos} sûr"
+                        déduction.safe[pos] = f"{règle}: → {pos} safe"
                         nouvelles = True
             elif count == len(cells):
                 for pos in cells:

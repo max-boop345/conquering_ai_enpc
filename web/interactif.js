@@ -48,21 +48,39 @@ LiveJS.prototype.payload = function () {
   return p;
 };
 
-/* Équivalent JS de DuelState (W14) : l'humain joue, le solveur répond ; si la
- * partie de l'humain est finie, le solveur continue seul jusqu'au bout. */
+/* Événement allégé pour le journal duel de l'interface : camp, action,
+ * justification, résultat et état après le coup — sans les vues
+ * complètes (le payload resterait sinon énorme en expert). */
+function duelÉvénementLéger(qui, event) {
+  return {
+    qui: qui,
+    move: event.move,
+    action: event.action,
+    justification: event.justification,
+    result: event.result,
+    view_after: { state: event.view_after.state },
+  };
+}
+
+/* Équivalent JS de DuelState (W14) : l'humain joue, le solveur répond ; si
+ * la partie de l'humain est finie, le solveur continue seul jusqu'au bout.
+ * this.lot : coups du lot en cours (l'humain puis les réponses du solveur),
+ * exposé dans le payload sous « journal ». */
 function DuelJS(seed, width, height, mines) {
   this.humain = new Jeu_(width, height, mines, seed);
   this.solveurJeu = new Jeu_(width, height, mines, seed);
   this.humainRunner = new RunnerJS_(this.humain);
   this.solveurRunner = new RunnerJS_(this.solveurJeu);
   this.solver = new SolveurClassique_();
+  this.lot = [];
 }
 
 DuelJS.prototype.coupHumain = function (action) {
   var event = this.humainRunner.appliquer(action, null);
   if (event.result !== "ok") {
-    throw new Error(event.detail || "coup illégal");
+    throw new Error(event.detail || "illegal move");
   }
+  this.lot = [duelÉvénementLéger("humain", event)];
   if (this.humain.state === "playing") {
     this.étapeSolveur();
   } else {
@@ -78,7 +96,10 @@ DuelJS.prototype.coupHumain = function (action) {
 
 DuelJS.prototype.étapeSolveur = function () {
   if (this.solveurJeu.state !== "playing" || this.solveurRunner.abandon) return;
-  jouerUnCoup(this.solveurJeu, this.solveurRunner, this.solver);
+  var event = jouerUnCoup(this.solveurJeu, this.solveurRunner, this.solver);
+  if (event.result === "ok") {
+    this.lot.push(duelÉvénementLéger("solveur", event));
+  }
 };
 
 DuelJS.prototype.payload = function () {
@@ -87,6 +108,7 @@ DuelJS.prototype.payload = function () {
     solver: this.solveurJeu.vue(),
     human_state: this.humain.state,
     solver_state: this.solveurJeu.state,
+    journal: this.lot,
   };
   if (this.humain.state !== "playing") {
     p.human_mines = this.humain.positionsMines();

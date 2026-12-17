@@ -105,9 +105,9 @@ class TestRenduGrille(unittest.TestCase):
             "'|' + app.overlayBadge('playing'));"
         )
         perdu, gagné, rien = _node_exec(script, {}).strip().split("|")
-        self.assertIn("Perdu", perdu)
-        self.assertIn("perdu", perdu)
-        self.assertIn("Gagné", gagné)
+        self.assertIn("Lost", perdu)
+        self.assertIn("lost", perdu.lower())
+        self.assertIn("Won", gagné)
         self.assertEqual(rien, "")
 
 
@@ -135,7 +135,7 @@ class TestFonctionsPures(unittest.TestCase):
         )
         sortie = _node_exec(script, {})
         self.assertIn("classic", sortie)
-        self.assertIn("90,0 %", sortie)  # décimale française
+        self.assertIn("90.0%", sortie)  # English decimal
         # tri par win-rate décroissant
         self.assertLess(sortie.index("classic"), sortie.index("random"))
 
@@ -156,10 +156,10 @@ class TestFonctionsPures(unittest.TestCase):
             "const app = require(" + json.dumps(APP_JS) + ");"
             "const html = app.benchmarksSections(" + json.dumps(data) + ");"
             "console.log(JSON.stringify({"
-            "hero: html.includes('45,0 %'), "
-            "pafg: html.includes('PAFG 45,6 %'), "
+            "hero: html.includes('45.0%'), "
+            "pafg: html.includes('PAFG 45.6%'), "
             "n20: html.includes('n=20'), "
-            "defaites: html.includes('11 défaites sur 20'), "
+            "defaites: html.includes('11 losses out of 20'), "
             "beginner: html.includes('beginner'), "
             "expert: html.includes('expert'), "
             "cartes: (html.match(/class=\"bench-carte\"/g) || []).length, "
@@ -167,7 +167,7 @@ class TestFonctionsPures(unittest.TestCase):
             "accent: (html.match(/barre-fill accent/g) || []).length, "
             "gris: (html.match(/barre-fill gris/g) || []).length, "
             "tables: (html.match(/<table>/g) || []).length, "
-            "pct: html.includes('96,7 %') && html.includes('0,0 %')}));"
+            "pct: html.includes('96.7%') && html.includes('0.0%')}));"
         )
         données = json.loads(_node_exec(script, {}))
         self.assertTrue(données["hero"])       # hero chiffré calculé depuis les données
@@ -186,7 +186,7 @@ class TestFonctionsPures(unittest.TestCase):
     def test_benchmarks_sections_vide(self):
         script = (
             "const app = require(" + json.dumps(APP_JS) + ");"
-            "console.log(app.benchmarksSections({benchmarks: []}).includes('Aucun'));"
+            "console.log(app.benchmarksSections({benchmarks: []}).includes('No benchmark'));"
         )
         self.assertIn("true", _node_exec(script, {}))
 
@@ -350,16 +350,92 @@ class TestLiveJournal(unittest.TestCase):
             "const app = require(" + json.dumps(APP_JS) + ");"
             "const html = app.justificationHtml(" + json.dumps(event) + ");"
             "console.log(JSON.stringify({"
-            "coup: html.includes('Coup n°7'), "
+            "coup: html.includes('Move #7'), "
             "règle: html.includes('R06'), "
-            "libellé: html.includes('Classification CSP'), "
-            "conséquence: html.includes('Drapeau posé')}));"
+            "libellé: html.includes('CSP classification'), "
+            "conséquence: html.includes('Flag placed')}));"
         )
         données = json.loads(_node_exec(script, {}))
         self.assertTrue(données["coup"])
         self.assertTrue(données["règle"])
         self.assertTrue(données["libellé"])
         self.assertTrue(données["conséquence"])
+
+
+@unittest.skipUnless(NODE, "node non disponible")
+class TestDuelJournal(unittest.TestCase):
+    """W14 : journal des deux camps — même colonne latérale que le live,
+    une pastille distingue vos coups (libres) de ceux du solveur (justifiés)."""
+
+    def test_entrée_humaine(self):
+        journal = [{"qui": "humain", "move": 2,
+                    "action": {"kind": "reveal", "x": 3, "y": 4},
+                    "justification": None, "result": "ok",
+                    "view_after": {"state": "lost"}}]
+        script = (
+            "const app = require(" + json.dumps(APP_JS) + ");"
+            "const html = app.duelEntréesHtml(" + json.dumps(journal) + ").join('');"
+            "console.log(JSON.stringify({"
+            "pastille: html.includes('j-qui humain') && html.includes('You'), "
+            "coup: html.includes('Move #2'), "
+            "libre: html.includes('Free move'), "
+            "perdu: html.includes('Mine hit — game lost.'), "
+            "pasDeDevine: !html.includes('Guess (no certain rule)')}));"
+        )
+        données = json.loads(_node_exec(script, {}))
+        self.assertTrue(données["pastille"])
+        self.assertTrue(données["coup"])
+        self.assertTrue(données["libre"])
+        self.assertTrue(données["perdu"])
+        self.assertTrue(données["pasDeDevine"])
+
+    def test_entrée_solveur(self):
+        journal = [{"qui": "solveur", "move": 3,
+                    "action": {"kind": "reveal", "x": 1, "y": 1},
+                    "justification": "R02: single-point → (1,1) sûr",
+                    "result": "ok", "view_after": {"state": "playing"}}]
+        script = (
+            "const app = require(" + json.dumps(APP_JS) + ");"
+            "const html = app.duelEntréesHtml(" + json.dumps(journal) + ").join('');"
+            "console.log(JSON.stringify({"
+            "pastille: html.includes('j-qui solveur') && html.includes('Solver'), "
+            "règle: html.includes('R02'), "
+            "libellé: html.includes('Single-point'), "
+            "conséquence: html.includes('Move accepted')}));"
+        )
+        données = json.loads(_node_exec(script, {}))
+        self.assertTrue(données["pastille"])
+        self.assertTrue(données["règle"])
+        self.assertTrue(données["libellé"])
+        self.assertTrue(données["conséquence"])
+
+    def test_lot_complet_ordre_chronologique(self):
+        # le lot arrive dans l'ordre chronologique (humain puis solveur) ;
+        # duelEntréesHtml le restitue tel quel — l'insertion en haut du
+        # journal l'affichera du plus récent au plus ancien
+        journal = [
+            {"qui": "humain", "move": 0, "action": {"kind": "reveal", "x": 0, "y": 0},
+             "justification": None, "result": "ok", "view_after": {"state": "playing"}},
+            {"qui": "solveur", "move": 0, "action": {"kind": "reveal", "x": 8, "y": 8},
+             "justification": "R09: devinette optimale", "result": "ok",
+             "view_after": {"state": "playing"}},
+        ]
+        script = (
+            "const app = require(" + json.dumps(APP_JS) + ");"
+            "const htmls = app.duelEntréesHtml(" + json.dumps(journal) + ");"
+            "console.log(JSON.stringify({"
+            "n: htmls.length, "
+            "premierHumain: htmls[0].includes('You'), "
+            "secondSolveur: htmls[1].includes('Solver'), "
+            "vide: app.duelEntréesHtml([]).length,"
+            "absent: app.duelEntréesHtml(null).length}));"
+        )
+        données = json.loads(_node_exec(script, {}))
+        self.assertEqual(données["n"], 2)
+        self.assertTrue(données["premierHumain"])
+        self.assertTrue(données["secondSolveur"])
+        self.assertEqual(données["vide"], 0)
+        self.assertEqual(données["absent"], 0)
 
 
 class TestAssetsNonCorrompus(unittest.TestCase):

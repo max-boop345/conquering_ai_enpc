@@ -27,9 +27,9 @@ class Game:
 
     def __init__(self, width: int, height: int, mines_count: int, seed: int | None = None):
         if width <= 0 or height <= 0:
-            raise ValueError("dimensions strictement positives requises")
+            raise ValueError("strictly positive dimensions required")
         if not 0 <= mines_count <= width * height:
-            raise ValueError("nombre de mines invalide")
+            raise ValueError("invalid mine count")
         self.width = width
         self.height = height
         self.mines_count = mines_count
@@ -66,11 +66,11 @@ class Game:
 
     def _require_playing(self) -> None:
         if self.state is not GameState.PLAYING:
-            raise ValueError(f"partie terminée ({self.state.value})")
+            raise ValueError(f"game over ({self.state.value})")
 
     def _require_in_bounds(self, pos: Pos) -> None:
         if not (0 <= pos[0] < self.width and 0 <= pos[1] < self.height):
-            raise ValueError(f"position hors grille: {pos}")
+            raise ValueError(f"position out of grid: {pos}")
 
     # ------------------------------------------------------------
     # Actions du joueur
@@ -86,9 +86,9 @@ class Game:
         self._require_playing()
         self._require_in_bounds(pos)
         if pos in self._revealed:
-            raise ValueError(f"case déjà révélée: {pos}")
+            raise ValueError(f"cell already revealed: {pos}")
         if pos in self._flags:
-            raise ValueError(f"case marquée d'un drapeau: {pos}")
+            raise ValueError(f"cell flagged: {pos}")
 
         if self._board is None:
             # A05 + A12 : placement différé, figé ensuite
@@ -132,9 +132,9 @@ class Game:
         self._require_playing()
         self._require_in_bounds(pos)
         if pos in self._revealed:
-            raise ValueError(f"case déjà révélée: {pos}")
+            raise ValueError(f"cell already revealed: {pos}")
         if pos in self._flags:
-            raise ValueError(f"drapeau déjà posé: {pos}")
+            raise ValueError(f"flag already placed: {pos}")
         self._flags.add(pos)
 
     def unflag(self, x: int, y: int) -> None:
@@ -142,7 +142,7 @@ class Game:
         self._require_playing()
         self._require_in_bounds(pos)
         if pos not in self._flags:
-            raise ValueError(f"pas de drapeau en {pos}")
+            raise ValueError(f"no flag at {pos}")
         self._flags.remove(pos)
 
     # ------------------------------------------------------------

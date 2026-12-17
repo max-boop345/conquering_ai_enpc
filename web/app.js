@@ -50,8 +50,8 @@ function gridHtml(viewJson, mines) {
 /* Bandeau de fin de partie posé sur une grille (W14).
  * "lost" → rouge, "won" → vert, "playing" → rien. */
 function overlayBadge(state) {
-  if (state === "lost") return '<div class="bandeau perdu">Perdu</div>';
-  if (state === "won") return '<div class="bandeau gagné">Gagné</div>';
+  if (state === "lost") return '<div class="bandeau perdu">Lost</div>';
+  if (state === "won") return '<div class="bandeau gagné">Won</div>';
   return "";
 }
 
@@ -72,6 +72,53 @@ function bombesFinDePartie(result, coup, total) {
 function liveCoupÀAjouter(data, dernierAffiché) {
   if (!data || !data.event || data.event.move === undefined) return false;
   return data.event.move !== dernierAffiché;
+}
+
+/* Entrée de journal pour un coup HUMAIN du duel : même trame que la carte
+ * de justification (action, ligne de règle, conséquence) mais sans règle —
+ * l'humain choisit librement, aucune règle ne le guide. */
+function coupHumainHtml(event) {
+  if (!event) return "";
+  var a = event.action || {};
+  var verbes = { reveal: "Reveal cell", flag: "Flag cell",
+                 unflag: "Remove flag from cell" };
+  var verbe = verbes[a.kind] || a.kind || "Action";
+  var cible = a.x !== undefined ? " (" + a.x + ", " + a.y + ")" : "";
+  var ligneAction = '<div class="j-action">' +
+    '<svg class="icône" aria-hidden="true"><use href="#i-cible"/></svg>' +
+    "<span>Move #" + event.move + " — " + verbe + cible + "</span></div>";
+  var ligneRègle = '<div class="j-règle"><strong>Free move</strong>' +
+    '<span class="j-def">you pick the cell; the solver replies right after.</span></div>';
+  var étatVue = event.view_after && event.view_after.state;
+  var conséquence;
+  if (a.kind === "flag") conséquence = "Flag placed — the game continues.";
+  else if (a.kind === "unflag") conséquence = "Flag removed — the game continues.";
+  else if (étatVue === "lost") conséquence = "Mine hit — game lost.";
+  else if (étatVue === "won") conséquence = "All safe cells revealed — game won!";
+  else conséquence = "Move accepted — the game continues.";
+  var négatif = étatVue === "lost";
+  return ligneAction + ligneRègle +
+    '<div class="j-conséquence' + (négatif ? " négatif" : "") + '">' +
+    '<svg class="icône" aria-hidden="true"><use href="' +
+    (négatif ? "#i-croix" : "#i-check") + '"/></svg>' +
+    "<span>" + conséquence + "</span></div>";
+}
+
+/* Entrée de journal duel : pastille du camp (You / Solver) puis la carte
+ * du coup — justification complète pour le solveur, coup libre pour vous. */
+function duelEntréeHtml(qui, event) {
+  if (!event) return "";
+  var humain = qui === "humain";
+  var puce = '<span class="j-qui ' + (humain ? "humain" : "solveur") + '">' +
+    (humain ? "You" : "Solver") + "</span>";
+  return puce + (humain ? coupHumainHtml(event) : justificationHtml(event));
+}
+
+/* Toutes les entrées d'un lot duel (payload « journal ») en HTML. */
+function duelEntréesHtml(journal) {
+  return (journal || []).map(function (e) {
+    return duelEntréeHtml(e.qui, e);
+  });
 }
 
 /* Cran de heatmap (W08, refonte §3.3) : 3 niveaux discrets au lieu du dégradé
@@ -128,74 +175,74 @@ function texteSûr(v) {
   return String(v);
 }
 
-/* Mapping des codes de règles -> libellé + définition en français,
+/* Mapping des codes de règles -> libellé + définition en anglais,
  * d'après docs/classic_solver.md (R16). */
-var REGLES_FR = {
-  R01: { libellé: "Extraction des contraintes",
-         définition: "chaque case révélée de nombre n impose : exactement n − drapeaux mines parmi ses voisines cachées." },
+var RULES_EN = {
+  R01: { libellé: "Constraint extraction",
+         définition: "each revealed cell numbered n requires exactly n − flags mines among its hidden neighbors." },
   R02: { libellé: "Single-point",
-         définition: "si k = 0, toutes les voisines cachées sont sûres ; si k = |S|, ce sont toutes des mines." },
-  R03: { libellé: "Sous-ensembles (motifs 1-2-1, 1-2-2-1)",
-         définition: "si C1 ⊆ C2, alors C2 − C1 contient exactement k2 − k1 mines." },
-  R04: { libellé: "Intersection croisée",
-         définition: "les mines déjà identifiées sont retranchées des contraintes, ce qui peut rendre sûres des cases ailleurs." },
-  R05: { libellé: "Énumération CSP par composante",
-         définition: "toutes les configurations de mines de chaque composante connexe sont énumérées (exhaustif)." },
-  R06: { libellé: "Classification CSP",
-         définition: "une case minée dans toutes les solutions est une mine certaine ; minée dans aucune, c'est un coup sûr." },
-  R07: { libellé: "Probabilités exactes",
-         définition: "la probabilité de mine de chaque case est calculée par combinatoire sur toutes les configurations." },
-  R08: { libellé: "Coup sûr d'abord",
-         définition: "révéler une case jamais-mine en priorité, sinon poser un drapeau sur une mine certaine." },
-  R09: { libellé: "Devinette optimale",
-         définition: "quand aucune certitude n'existe, révéler la case de probabilité de mine minimale." },
-  R12: { libellé: "Configuration impossible",
-         définition: "le CSP n'a aucune solution : bug moteur ou vue corrompue, abandon explicite." },
-  R17: { libellé: "Repli d'énumération",
-         définition: "composante trop grande : sous-contraintes, sinon règles R02–R04 seules et probabilité uniforme." },
+         définition: "if k = 0, all hidden neighbors are safe; if k = |S|, they are all mines." },
+  R03: { libellé: "Subsets (patterns 1-2-1, 1-2-2-1)",
+         définition: "if C1 ⊆ C2, then C2 − C1 contains exactly k2 − k1 mines." },
+  R04: { libellé: "Known-mine subtraction",
+         définition: "already identified mines are subtracted from constraints, which can prove cells safe elsewhere." },
+  R05: { libellé: "CSP enumeration per component",
+         définition: "all mine configurations of each connected component are enumerated (exhaustive)." },
+  R06: { libellé: "CSP classification",
+         définition: "a cell mined in every solution is a certain mine; mined in none, it is a safe move." },
+  R07: { libellé: "Exact probabilities",
+         définition: "the mine probability of each cell is computed by combinatorics over all configurations." },
+  R08: { libellé: "Safe move first",
+         définition: "reveal a never-mine cell in priority, otherwise flag a certain mine." },
+  R09: { libellé: "Optimal guess",
+         définition: "when no certainty exists, reveal the cell with the lowest mine probability." },
+  R12: { libellé: "Impossible configuration",
+         définition: "the CSP has no solution: engine bug or corrupted view, explicit give-up." },
+  R17: { libellé: "Enumeration fallback",
+         définition: "component too large: sub-constraints, otherwise rules R02–R04 alone and uniform probability." },
 };
 
-/* Panneau de justification lisible : 2-3 lignes en français
+/* Panneau de justification lisible : 2-3 lignes en anglais
  * (action / règle + définition / conséquence). Remplace le format brut
- * "#003 reveal(4,5) — R03: → (4,5) sûr [ok]" dans l'interface. */
+ * "#003 reveal(4,5) — R03: → (4,5) safe [ok]" dans l'interface. */
 function justificationHtml(event) {
   if (!event) return "—";
   var a = event.action || {};
-  var verbes = { reveal: "Révéler la case", flag: "Poser un drapeau sur la case",
-                 unflag: "Retirer le drapeau de la case", give_up: "Abandonner" };
+  var verbes = { reveal: "Reveal cell", flag: "Flag cell",
+                 unflag: "Remove flag from cell", give_up: "Give up" };
   var verbe = verbes[a.kind] || a.kind || "Action";
   var cible = a.x !== undefined ? " (" + a.x + ", " + a.y + ")"
-                                : (a.reason ? " : " + escapeHtml(a.reason) : "");
+                                : (a.reason ? ": " + escapeHtml(a.reason) : "");
   var ligneAction = '<div class="j-action">' +
     '<svg class="icône" aria-hidden="true"><use href="#i-cible"/></svg>' +
-    "<span>Coup n°" + event.move + " — " + verbe + cible + "</span></div>";
+    "<span>Move #" + event.move + " — " + verbe + cible + "</span></div>";
   /* la règle : code Rxx extrait de la justification brute + libellé/définition */
   var brut = event.justification || "";
   var m = brut.match(/R\d+/);
   var ligneRègle;
-  if (m && REGLES_FR[m[0]]) {
-    var r = REGLES_FR[m[0]];
+  if (m && RULES_EN[m[0]]) {
+    var r = RULES_EN[m[0]];
     var détail = brut.slice(m.index + m[0].length).replace(/^[:\s—-]+/, "");
     ligneRègle = '<div class="j-règle"><span class="j-code">' + m[0] + "</span>" +
       "<strong>" + r.libellé + "</strong>" +
       '<span class="j-def">' + r.définition +
-      (détail ? " Ici : " + escapeHtml(détail) : "") + "</span></div>";
+      (détail ? " Here: " + escapeHtml(détail) : "") + "</span></div>";
   } else if (brut) {
-    ligneRègle = '<div class="j-règle"><strong>Devine (aucune règle certaine)</strong>' +
+    ligneRègle = '<div class="j-règle"><strong>Guess (no certain rule)</strong>' +
       '<span class="j-def">' + escapeHtml(brut) + "</span></div>";
   } else {
-    ligneRègle = '<div class="j-règle"><strong>Devine (aucune règle certaine)</strong>' +
-      '<span class="j-def">aucune règle ne s\'applique : la case la moins risquée est choisie.</span></div>';
+    ligneRègle = '<div class="j-règle"><strong>Guess (no certain rule)</strong>' +
+      '<span class="j-def">no rule applies: the least risky cell is chosen.</span></div>';
   }
   /* la conséquence : état de la partie après le coup */
   var étatVue = event.view_after && event.view_after.state;
   var conséquence;
-  if (a.kind === "flag") conséquence = "Drapeau posé — la partie continue.";
-  else if (a.kind === "unflag") conséquence = "Drapeau retiré — la partie continue.";
-  else if (a.kind === "give_up") conséquence = "Abandon — " + (a.reason ? escapeHtml(a.reason) : "fin de partie.");
-  else if (étatVue === "lost") conséquence = "Mine touchée — partie perdue.";
-  else if (étatVue === "won") conséquence = "Toutes les cases sûres révélées — partie gagnée !";
-  else conséquence = "Coup accepté — la partie continue.";
+  if (a.kind === "flag") conséquence = "Flag placed — the game continues.";
+  else if (a.kind === "unflag") conséquence = "Flag removed — the game continues.";
+  else if (a.kind === "give_up") conséquence = "Give-up — " + (a.reason ? escapeHtml(a.reason) : "end of game.");
+  else if (étatVue === "lost") conséquence = "Mine hit — game lost.";
+  else if (étatVue === "won") conséquence = "All safe cells revealed — game won!";
+  else conséquence = "Move accepted — the game continues.";
   /* la conséquence : état de la partie après le coup — check verte ou
    * croix rouge selon que le coup a fait perdre la partie (refonte §3.2) */
   var négatif = a.kind === "give_up" || étatVue === "lost";
@@ -206,9 +253,9 @@ function justificationHtml(event) {
     "<span>" + conséquence + "</span></div>";
 }
 
-/* Pourcentage au format français : « 45,0 % » (décimale virgule). */
-function pctFr(x) {
-  return (x * 100).toFixed(1).replace(".", ",") + " %";
+/* Pourcentage au format anglais : « 45.0% ». */
+function pct(x) {
+  return (x * 100).toFixed(1) + "%";
 }
 
 /* Hero chiffré des benchmarks (refonte §3.2, P0-6) : le win-rate du solveur
@@ -230,10 +277,10 @@ function benchmarkHero(data) {
   var g = doc.grid ? " (" + doc.grid.width + "×" + doc.grid.height + ", " +
     doc.grid.mines + " mines, n=" + n + ")" : " (n=" + n + ")";
   return '<div class="bench-hero">' +
-    '<p class="bench-chiffre">' + pctFr(r.win_rate) + "</p>" +
-    '<p class="bench-libellé">win-rate du solveur <strong>classic</strong> en ' +
+    '<p class="bench-chiffre">' + pct(r.win_rate) + "</p>" +
+    '<p class="bench-libellé">win-rate of the <strong>classic</strong> solver on ' +
     escapeHtml(doc.difficulty || "custom") + g + " — " + (r.losses || 0) +
-    " défaites sur " + n + " ; à comparer au SOTA publié : PAFG 45,6 %.</p></div>";
+    " losses out of " + n + "; compare with the published SOTA: PAFG 45.6%.</p></div>";
 }
 
 /* Carte de difficulté (refonte §3.2) : barres horizontales par solveur —
@@ -251,23 +298,23 @@ function benchmarkCarte(doc) {
     return '<div class="barre"><span class="barre-nom">' + escapeHtml(nom) + "</span>" +
       '<div class="barre-track"><div class="' + classe +
       '" style="width:' + (Math.round(r.win_rate * 1000) / 10) + '%"></div></div>' +
-      '<span class="barre-pct">' + pctFr(r.win_rate) + "</span></div>";
+      '<span class="barre-pct">' + pct(r.win_rate) + "</span></div>";
   }).join("");
   return '<article class="bench-carte"><h3>' + escapeHtml(doc.difficulty || "custom") +
     g + ' <span class="bench-seeds">(' + (doc.seeds || 0) + " seeds)</span></h3>" +
-    (barres || "<p class='aide'>Aucun résultat.</p>") + "</article>";
+    (barres || "<p class='aide'>No results.</p>") + "</article>";
 }
 
 /* Table benchmark (W10). */
 function benchmarkTable(results) {
   var noms = Object.keys(results);
-  if (noms.length === 0) return "<p class='aide'>Aucun résultat.</p>";
-  var html = "<tr><th>solveur</th><th>win-rate</th><th>victoires</th>" +
-    "<th>défaites</th><th>abandons</th><th>coups moyens</th></tr>";
+  if (noms.length === 0) return "<p class='aide'>No results.</p>";
+  var html = "<tr><th>solver</th><th>win-rate</th><th>wins</th>" +
+    "<th>losses</th><th>give-ups</th><th>avg moves</th></tr>";
   noms.sort(function (a, b) { return results[b].win_rate - results[a].win_rate; })
     .forEach(function (nom) {
       var r = results[nom];
-      html += "<tr><td>" + nom + "</td><td>" + pctFr(r.win_rate) +
+      html += "<tr><td>" + nom + "</td><td>" + pct(r.win_rate) +
         "</td><td>" + (r.wins || 0) + "</td><td>" + (r.losses || 0) +
         "</td><td>" + (r.gave_ups || 0) + "</td><td>" + (r.avg_moves || "—") + "</td></tr>";
     });
@@ -291,7 +338,7 @@ function benchmarksSections(data) {
   if (docs.length === 0) {
     return '<div class="état-vide">' +
       '<svg class="icône" aria-hidden="true"><use href="#i-info"/></svg>' +
-      "<p>Aucun benchmark disponible. Lancez :</p>" +
+      "<p>No benchmark available. Run:</p>" +
       "<code>demineur benchmark --difficulty beginner --seeds 30 " +
       "--solvers random,rule,classic --json games/benchmarks.json</code></div>";
   }
@@ -403,7 +450,7 @@ function initUI(statique) {
     }
     return analysesCache[id].then(function (data) {
       var c = data.moves[coup];
-      if (!c) throw new Error("coup hors bornes");
+      if (!c) throw new Error("move out of range");
       return c;
     });
   }
@@ -443,9 +490,12 @@ function initUI(statique) {
   /* Démarre automatiquement une partie beginner seed 42 (zéro état vide en démo). */
   function autoDémarrer(préfixe) {
     document.getElementById(préfixe + "-seed").value = "42";
-    document.getElementById(préfixe + "-w").value = "9";
-    document.getElementById(préfixe + "-h").value = "9";
-    document.getElementById(préfixe + "-mines").value = "10";
+    var niveaux = document.getElementById(préfixe + "-niveaux");
+    if (niveaux) {
+      niveaux.querySelectorAll(".niveau").forEach(function (b) {
+        b.classList.toggle("actif", b.dataset.niveau === "beginner");
+      });
+    }
     document.getElementById("btn-" + préfixe + "-new").click();
   }
 
@@ -483,12 +533,12 @@ function initUI(statique) {
         texte.className = "partie-meta"; /* métadonnées en mono (refonte P1-12) */
         texte.textContent = texteSûr(g.solver) + " · seed " + texteSûr(g.seed) +
           " · " + texteSûr(g.width) + "x" + texteSûr(g.height) + " · " +
-          texteSûr(g.moves) + " coups";
+          texteSûr(g.moves) + " moves";
         li.appendChild(texte);
         if (estPartieDémo(g.id)) {
           var badge = document.createElement("span");
           badge.className = "badge-démo";
-          badge.textContent = "démo";
+          badge.textContent = "demo";
           li.appendChild(badge);
         }
         li.tabIndex = 0;
@@ -504,9 +554,9 @@ function initUI(statique) {
       if (jeux.length === 0) {
         /* état vide guidé (refonte A7) : carte + icône + commande à lancer */
         ul.innerHTML = "<li class='aide état-vide'><svg class='icône' aria-hidden='true'>" +
-          "<use href='#i-info'/></svg><p>Aucune partie loggée dans games/.</p>" +
+          "<use href='#i-info'/></svg><p>No games logged in games/.</p>" +
           "<code>demineur play --solver classic</code>" +
-          "<p class='aide'>puis relancez <code>demineur serve</code> pour la rejouer ici.</p></li>";
+          "<p class='aide'>then restart <code>demineur serve</code> to replay it here.</p></li>";
       } else if (!état.partie) {
         /* zéro état vide en démo : la première de la liste triée (expert,
          * la plus longue) est sélectionnée seule au chargement (P1-3) */
@@ -518,7 +568,7 @@ function initUI(statique) {
           if (jeux[i] && jeux[i].id === idActuel) li.classList.add("sélectionné");
         });
       }
-    }).catch(erreur("liste-parties", "serveur injoignable"));
+    }).catch(erreur("liste-parties", "server unreachable"));
   }
 
   function chargerPartie(id, li) {
@@ -542,7 +592,7 @@ function initUI(statique) {
     zone.innerHTML = gridHtml(vueJson, mines || []);
     document.getElementById("justification").innerHTML = justificationHtml(event);
     document.getElementById("compteur-coups").textContent =
-      "coup " + (état.coup + 1) + " / " + état.partie.events.length;
+      "move " + (état.coup + 1) + " / " + état.partie.events.length;
     var options = document.getElementById("opt-heatmap").checked ||
       document.getElementById("opt-csp").checked;
     if (options) appliquerAnalyse();
@@ -613,7 +663,7 @@ function initUI(statique) {
     if (état.auto) {
       clearInterval(état.auto);
       état.auto = null;
-      document.getElementById("btn-auto").textContent = "lecture auto";
+      document.getElementById("btn-auto").textContent = "auto play";
       return;
     }
     état.auto = setInterval(function () {
@@ -687,9 +737,69 @@ function initUI(statique) {
         benchmarksSections(data);
     }).catch(function () {
       document.getElementById("benchmarks-contenu").innerHTML =
-        "<p class='aide'>Serveur injoignable — lancez <code>demineur serve</code>.</p>";
+        "<p class='aide'>Server unreachable — run <code>demineur serve</code>.</p>";
     });
   }
+
+  /* ---------- journaux de coups (live W13, duel W14) ----------
+   * Colonne latérale cumulant une carte par coup joué : la plus récente en
+   * haut, les précédentes descendent et restent affichées (défilement
+   * vertical quand la colonne déborde). Partagé par les deux onglets. */
+
+  /* Vide un journal et son compteur — nouvelle partie. */
+  function journalRéinitialiser(idJournal, idTaille, message) {
+    var historique = document.getElementById(idJournal);
+    if (historique) {
+      historique.innerHTML = '<p class="aide état-attente">' + message + "</p>";
+    }
+    var taille = document.getElementById(idTaille);
+    if (taille) taille.textContent = "";
+  }
+
+  /* Ajoute des entrées EN HAUT d'un journal (dans l'ordre donné : la
+   * dernière finit en haut). Chaque entrée est une carte .justification —
+   * exactement le rendu de l'ancien panneau « dernier coup » — et les
+   * précédentes descendent en restant affichées. Si le journal a été fait
+   * défiler, la position de lecture est préservée malgré l'insertion. */
+  function journalAjouter(idJournal, idTaille, entréesHtml) {
+    var historique = document.getElementById(idJournal);
+    if (!historique) return;
+    var entrées = (entréesHtml || []).filter(Boolean);
+    if (entrées.length === 0) return;
+    var enHaut = historique.scrollTop === 0;
+    var hauteurAvant = historique.scrollHeight;
+    var attente = historique.querySelector(".état-attente");
+    if (attente) historique.removeChild(attente);
+    entrées.forEach(function (html) {
+      var div = document.createElement("div");
+      div.className = "j-entrée justification";
+      div.innerHTML = html;
+      historique.insertBefore(div, historique.firstChild);
+    });
+    /* en haut : les nouveaux coups restent visibles ; sinon la lecture
+     * reprend où elle en était, décalée de la hauteur insérée */
+    if (enHaut) historique.scrollTop = 0;
+    else historique.scrollTop += historique.scrollHeight - hauteurAvant;
+    var taille = document.getElementById(idTaille);
+    if (taille) {
+      var n = historique.querySelectorAll(".j-entrée").length;
+      taille.textContent = "— " + n + (n > 1 ? " moves" : " move");
+    }
+  }
+
+  /* Sélecteurs de niveau (live, duel) : un seul niveau actif à la fois. */
+  ["live", "duel"].forEach(function (préfixe) {
+    var conteneur = document.getElementById(préfixe + "-niveaux");
+    if (!conteneur) return;
+    conteneur.addEventListener("click", function (e) {
+      var btn = e.target.closest(".niveau");
+      if (!btn) return;
+      conteneur.querySelectorAll(".niveau").forEach(function (b) {
+        b.classList.remove("actif");
+      });
+      btn.classList.add("actif");
+    });
+  });
 
   /* ---------- live (W13) ---------- */
   var liveAuto = null;
@@ -700,65 +810,44 @@ function initUI(statique) {
   function stopperLiveAuto() {
     clearInterval(liveAuto);
     liveAuto = null;
-    document.getElementById("btn-live-auto").textContent = "lecture auto";
+    document.getElementById("btn-live-auto").textContent = "auto play";
   }
 
   /* Paramètres d'une nouvelle partie (live/duel) : `query` pour l'API locale
-   * (chaînes brutes), `jeu` pour les contrôleurs JS (entiers coercés). */
+   * (chaînes brutes), `jeu` pour les contrôleurs JS (entiers coercés).
+   * Les dimensions viennent du niveau actif (débutant/intermédiaire/expert). */
   function lireParams(préfixe) {
+    var actif = document.querySelector("#" + préfixe + "-niveaux .niveau.actif");
+    var n = (actif && actif.dataset) || { w: "9", h: "9", mines: "10" };
     var champ = function (nom) {
       return document.getElementById(préfixe + "-" + nom).value;
     };
     return {
-      query: { seed: champ("seed"), w: champ("w"), h: champ("h"), mines: champ("mines") },
-      jeu: { seed: parseInt(champ("seed"), 10) || 0, w: parseInt(champ("w"), 10) || 9,
-             h: parseInt(champ("h"), 10) || 9, mines: parseInt(champ("mines"), 10) || 10 },
+      query: { seed: champ("seed"), w: n.w, h: n.h, mines: n.mines },
+      jeu: { seed: parseInt(champ("seed"), 10) || 0, w: parseInt(n.w, 10) || 9,
+             h: parseInt(n.h, 10) || 9, mines: parseInt(n.mines, 10) || 10 },
     };
   }
 
   /* Vide le journal des coups et son compteur — nouvelle partie. */
   function liveRéinitialiserJournal() {
     liveDernierCoup = null;
-    var historique = document.getElementById("live-historique");
-    if (historique) {
-      historique.innerHTML = '<p class="aide état-attente">Aucun coup joué — ' +
-        "« un coup » ou « lecture auto » : chaque explication restera affichée ici.</p>";
-    }
-    var taille = document.getElementById("live-historique-taille");
-    if (taille) taille.textContent = "";
+    journalRéinitialiser("live-historique", "live-historique-taille",
+      "No move played yet — 'one move' or 'auto play': every explanation will stay displayed here.");
   }
 
   /* Met à jour le plateau, l'état et le journal des coups : un coup pas
    * encore affiché est ajouté EN HAUT de la colonne — les précédents
-   * descendent et restent affichés. Si le journal a été fait défiler,
-   * la position de lecture est préservée malgré l'insertion au-dessus. */
+   * descendent et restent affichés. */
   function liveMAJ(data) {
     document.getElementById("grille-live").innerHTML =
       overlayBadge(data.state) + gridHtml(data.view, data.mines);
     document.getElementById("live-etat").textContent =
-      texteSûr(data.state) + " · " + texteSûr(data.moves) + " coups";
+      texteSûr(data.state) + " · " + texteSûr(data.moves) + " moves";
     if (!liveCoupÀAjouter(data, liveDernierCoup)) return;
-    var historique = document.getElementById("live-historique");
-    if (!historique) return;
     liveDernierCoup = data.event.move;
-    var enHaut = historique.scrollTop === 0;
-    var récente = historique.querySelector(".j-entrée.récent");
-    if (récente) récente.classList.remove("récent");
-    var attente = historique.querySelector(".état-attente");
-    if (attente) historique.removeChild(attente);
-    var entrée = document.createElement("div");
-    entrée.className = "j-entrée récent";
-    entrée.innerHTML = justificationHtml(data.event);
-    historique.insertBefore(entrée, historique.firstChild);
-    /* en haut : le nouveau coup reste visible ; sinon la lecture reprend où
-     * elle en était, décalée d'autant */
-    if (enHaut) historique.scrollTop = 0;
-    else historique.scrollTop += entrée.offsetHeight;
-    var taille = document.getElementById("live-historique-taille");
-    if (taille) {
-      var n = historique.querySelectorAll(".j-entrée").length;
-      taille.textContent = "— " + n + (n > 1 ? " coups" : " coup");
-    }
+    journalAjouter("live-historique", "live-historique-taille",
+      [justificationHtml(data.event)]);
   }
 
   document.getElementById("btn-live-new").addEventListener("click", function () {
@@ -775,7 +864,7 @@ function initUI(statique) {
     }
     api("/api/live/new?seed=" + p.query.seed + "&w=" + p.query.w +
       "&h=" + p.query.h + "&mines=" + p.query.mines).then(liveMAJ)
-      .catch(erreur("live-etat", "nouvelle partie impossible"));
+      .catch(erreur("live-etat", "cannot start a new game"));
   });
   document.getElementById("btn-live-step").addEventListener("click", function () {
     if (statique) {
@@ -783,7 +872,7 @@ function initUI(statique) {
       return;
     }
     api("/api/live/step").then(liveMAJ)
-      .catch(erreur("live-etat", "aucune partie en cours"));
+      .catch(erreur("live-etat", "no game in progress"));
   });
   document.getElementById("btn-live-auto").addEventListener("click", function () {
     if (liveAuto) {
@@ -818,12 +907,18 @@ function initUI(statique) {
         document.getElementById("btn-live-auto").textContent = "pause";
       }
       liveMAJ(data);
-    }).catch(erreur("live-etat", "aucune partie en cours"));
+    }).catch(erreur("live-etat", "no game in progress"));
   });
 
   /* ---------- duel (W14) ---------- */
   var duelActif = null;
   var duelJS = null;
+
+  /* Vide le journal des deux camps — nouveau duel. */
+  function duelRéinitialiserJournal() {
+    journalRéinitialiser("duel-historique", "duel-historique-taille",
+      "Click your board: every move, yours and the solver's reply, will stay displayed here.");
+  }
 
   function duelMAJ(data) {
     document.getElementById("grille-duel-humain").innerHTML =
@@ -832,18 +927,23 @@ function initUI(statique) {
     document.getElementById("grille-duel-solveur").innerHTML =
       overlayBadge(data.solver_state) +
       gridHtml(data.solver, data.solver_mines);
-    var message = "vous: " + texteSûr(data.human_state) +
+    var message = "you: " + texteSûr(data.human_state) +
       " · solveur: " + texteSûr(data.solver_state);
     if (data.human_state === "lost") {
-      message = "Vous avez perdu — le solveur continue sa partie.";
+      message = "You lost — the solver keeps playing its own game.";
     } else if (data.human_state === "won") {
-      message = "Vous avez gagné !";
+      message = "You won!";
     }
     document.getElementById("duel-etat").textContent = message;
+    /* journal des deux camps : le lot (votre coup puis la/les réponses du
+     * solveur) est ajouté en haut de la colonne */
+    journalAjouter("duel-historique", "duel-historique-taille",
+      duelEntréesHtml(data.journal));
   }
 
   document.getElementById("btn-duel-new").addEventListener("click", function () {
     var p = lireParams("duel");
+    duelRéinitialiserJournal();
     if (statique) {
       try {
         duelJS = new DuelJS(p.jeu.seed, p.jeu.w, p.jeu.h, p.jeu.mines);
@@ -858,7 +958,7 @@ function initUI(statique) {
     api("/api/duel/new" + q).then(function (data) {
       duelActif = data;
       duelMAJ(data);
-    }).catch(erreur("duel-etat", "nouveau duel impossible"));
+    }).catch(erreur("duel-etat", "cannot start a new duel"));
   });
 
   /* Clic humain sur la grille duel (reveal/flag) : statique → DuelJS (erreur
@@ -882,7 +982,7 @@ function initUI(statique) {
     }).then(duelMAJ).catch(function (err) {
       if (kind === "flag") return; /* drapeau déjà posé */
       document.getElementById("duel-etat").textContent =
-        "coup refusé: " + messageErreur(err);
+        "move rejected: " + messageErreur(err);
     });
   }
 
@@ -954,7 +1054,7 @@ function initUI(statique) {
     if (btn) {
       btn.classList.toggle("actif", modeDemo);
       var libellé = document.getElementById("btn-demo-label");
-      if (libellé) libellé.textContent = modeDemo ? "Quitter la démo" : "Mode démo";
+      if (libellé) libellé.textContent = modeDemo ? "Quit demo" : "Demo mode";
     }
     var root = document.documentElement;
     if (modeDemo && !document.fullscreenElement && root.requestFullscreen) {
@@ -1015,9 +1115,9 @@ function initUI(statique) {
   if (statique) {
     var notePied = document.getElementById("note-locale");
     if (notePied) {
-      notePied.textContent = "Version en ligne — modes interactifs 100% navigateur " +
-        "(moteur + solveur en JavaScript). Les parties jouées ici ne sont pas " +
-        "archivées : lancez demineur serve en local pour les retrouver dans le Replay.";
+      notePied.textContent = "Online version — interactive modes 100% in-browser " +
+        "(engine + solver in JavaScript). Games played here are not " +
+        "archived: run demineur serve locally to find them in the Replay.";
     }
   }
 
@@ -1038,10 +1138,11 @@ if (typeof document !== "undefined" && typeof fetch !== "undefined") {
 /* export pour les tests (node) */
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { gridHtml, cellHtml, heatColor, heatText, eventSummary,
-                     justificationHtml, REGLES_FR, escapeHtml, pctFr,
-                     bombesFinDePartie, liveCoupÀAjouter, trierParties,
-                     estPartieDémo, grilleTaillePx, échelleAjustée,
-                     benchmarkHero, benchmarkCarte, benchmarkTable,
-                     benchmarkSection, benchmarksSections, overlayBadge,
-                     staticUrl, messageErreur, texteSûr };
+                     justificationHtml, RULES_EN, escapeHtml, pct,
+                     bombesFinDePartie, liveCoupÀAjouter,
+                     coupHumainHtml, duelEntréeHtml, duelEntréesHtml,
+                     trierParties, estPartieDémo, grilleTaillePx,
+                     échelleAjustée, benchmarkHero, benchmarkCarte,
+                     benchmarkTable, benchmarkSection, benchmarksSections,
+                     overlayBadge, staticUrl, messageErreur, texteSûr };
 }

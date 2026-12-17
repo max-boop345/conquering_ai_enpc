@@ -49,7 +49,7 @@ function extraireContraintes(vue) {
       if (cachées.size === 0) continue;
       var count = cell.adjacent_mines - drapeaux;
       if (count < 0 || count > cachées.size) {
-        throw new Error("contrainte impossible: " + count + "/" + cachées.size);
+        throw new Error("impossible constraint: " + count + "/" + cachées.size);
       }
       contraintes.push({ cells: cachées, count: count });
     }
@@ -88,7 +88,7 @@ function déduire(contraintes) {
   contraintes.forEach(function (c) {
     var k = cléContrainte(c.cells, c.count);
     if (!(k in travail)) {
-      travail[k] = "R01: contrainte initiale";
+      travail[k] = "R01: initial constraint";
       parClé[k] = { cells: new Set(c.cells), count: c.count };
     }
   });
@@ -104,7 +104,7 @@ function déduire(contraintes) {
       if (réduites.size > 0) {
         var k2 = cléContrainte(réduites, réduit);
         if (!(k2 in travail)) {
-          travail[k2] = "R04: mines connues retranchées [de " + travail[k] + "]";
+          travail[k2] = "R04: known mines subtracted [from " + travail[k] + "]";
           parClé[k2] = { cells: réduites, count: réduit };
           nouvelles = true;
         }
@@ -118,7 +118,7 @@ function déduire(contraintes) {
         c.cells.forEach(function (p) {
           if (!(p in safe) && !minesConnues.has(p)) {
             var xy = parseClé(p);
-            safe[p] = règle + ": → (" + xy[0] + ", " + xy[1] + ") sûr";
+            safe[p] = règle + ": → (" + xy[0] + ", " + xy[1] + ") safe";
             nouvelles = true;
           }
         });
@@ -429,14 +429,14 @@ function analyser(vue, contraintesPrécalculées, déductionPrécalculée) {
       classe.jamais.forEach(function (p) {
         if (!(p in résultat.safe)) {
           var xy = parseClé(p);
-          résultat.safe[p] = "R06: jamais-mine (" + sols.length +
-                             " solutions) → (" + xy[0] + ", " + xy[1] + ") sûr";
+          résultat.safe[p] = "R06: never-mine (" + sols.length +
+                             " solutions) → (" + xy[0] + ", " + xy[1] + ") safe";
         }
       });
       classe.toujours.forEach(function (p) {
         if (!(p in résultat.mines)) {
           var xy = parseClé(p);
-          résultat.mines[p] = "R06: toujours-mine (" + sols.length +
+          résultat.mines[p] = "R06: always-mine (" + sols.length +
                               " solutions) → (" + xy[0] + ", " + xy[1] + ") mine";
         }
       });
@@ -461,14 +461,14 @@ function analyser(vue, contraintesPrécalculées, déductionPrécalculée) {
             cl.jamais.forEach(function (p) {
               if (!(p in résultat.safe)) {
                 var xy = parseClé(p);
-                résultat.safe[p] = "R17: sous-contrainte (" + ss.length +
-                                   " solutions) → (" + xy[0] + ", " + xy[1] + ") sûr";
+                résultat.safe[p] = "R17: sub-constraint (" + ss.length +
+                                   " solutions) → (" + xy[0] + ", " + xy[1] + ") safe";
               }
             });
             cl.toujours.forEach(function (p) {
               if (!(p in résultat.mines)) {
                 var xy = parseClé(p);
-                résultat.mines[p] = "R17: sous-contrainte (" + ss.length +
+                résultat.mines[p] = "R17: sub-constraint (" + ss.length +
                                     " solutions) → (" + xy[0] + ", " + xy[1] + ") mine";
               }
             });
@@ -526,13 +526,13 @@ function SolveurClassique() {}
 
 SolveurClassique.prototype.décider = function (vue) {
   if (vue.state !== "playing") {
-    return { action: { kind: "giveup", reason: "partie déjà terminée" },
-             justification: "partie déjà terminée" };
+    return { action: { kind: "giveup", reason: "game already over" },
+             justification: "game already over" };
   }
   var cachées = casesCachées(vue);
   if (cachées.length === 0) {
-    return { action: { kind: "giveup", reason: "aucune case cachée" },
-             justification: "aucune case cachée disponible" };
+    return { action: { kind: "giveup", reason: "no hidden cell" },
+             justification: "no hidden cell available" };
   }
   var d = null;
   var a = null;
@@ -547,7 +547,7 @@ SolveurClassique.prototype.décider = function (vue) {
         cachées.forEach(function (p) {
           if (!(p in a.safe) && a.probabilities[p] < 1e-9) {
             var xy = parseClé(p);
-            a.safe[p] = "R07: comptage global p=0 → (" + xy[0] + ", " + xy[1] + ") sûr";
+            a.safe[p] = "R07: comptage global p=0 → (" + xy[0] + ", " + xy[1] + ") safe";
           }
         });
       }
@@ -556,8 +556,8 @@ SolveurClassique.prototype.décider = function (vue) {
     if (e.name === "ConfigurationImpossible" ||
         String(e.message).indexOf("contrainte impossible") >= 0) {
       return { action: { kind: "giveup",
-                         reason: "configuration impossible: " + e.message },
-               justification: "R12: configuration impossible — " + e.message };
+                         reason: "impossible configuration: " + e.message },
+               justification: "R12: impossible configuration — " + e.message };
     }
     throw e;
   }
@@ -606,7 +606,7 @@ SolveurClassique.prototype.décider = function (vue) {
   var pValue = probas[posG] === undefined ? 1 : probas[posG];
   var just = exact
     ? "R07: guess p=" + pValue.toFixed(3) + " → (" + gx[0] + ", " + gx[1] + ")"
-    : "R17: guess uniforme p=" + pValue.toFixed(3) + " → (" + gx[0] + ", " + gx[1] + ")";
+    : "R17: uniform guess p=" + pValue.toFixed(3) + " → (" + gx[0] + ", " + gx[1] + ")";
   return { action: { kind: "reveal", x: gx[0], y: gx[1] }, justification: just };
 };
 

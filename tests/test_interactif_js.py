@@ -94,6 +94,36 @@ class TestDuelJS(unittest.TestCase):
         self.assertNotEqual(d["solver_state"], "playing")
         self.assertIsInstance(d["solver_mines"], list)
 
+    def test_lot_journal(self):
+        # chaque coup humain ouvre un lot : l'événement humain puis les
+        # réponses du solveur, allégés (une seule clé d'état, pas de grille)
+        sortie = node_exec(
+            "const I = " + INTERACTIF + ";\n"
+            "const duel = new I.DuelJS(5, 5, 5, 3);\n"
+            "const p0 = duel.payload();\n"
+            "const p1 = duel.coupHumain({kind: 'reveal', x: 0, y: 0});\n"
+            "const mine = duel.humain.positionsMines()[0];\n"
+            "const p2 = duel.coupHumain({kind: 'reveal', x: mine[0], y: mine[1]});\n"
+            "console.log(JSON.stringify({"
+            "  initial: p0.journal,"
+            "  lot1: p1.journal.map(e => e.qui),"
+            "  lot2: p2.journal.map(e => e.qui),"
+            "  allégé: p1.journal.every(e =>"
+            "    Object.keys(e.view_after).join(',') === 'state' &&"
+            "    !('view_before' in e) && !JSON.stringify(e.action).includes('grid')),"
+            "  justifs: p1.journal.map(e => e.justification === null ? 'null' : 'str'),"
+            "  états: p1.journal.map(e => e.view_after.state)"
+            "}));"
+        )
+        d = json.loads(sortie)
+        self.assertEqual(d["initial"], [])
+        self.assertEqual(d["lot1"], ["humain", "solveur"])
+        self.assertEqual(d["lot2"][0], "humain")
+        self.assertGreater(len(d["lot2"]), 2)   # le solveur finit seul
+        self.assertTrue(d["allégé"])
+        self.assertEqual(d["justifs"], ["null", "str"])
+        self.assertTrue(all(e in ("playing", "won", "lost") for e in d["états"]))
+
 
 if __name__ == "__main__":
     unittest.main()

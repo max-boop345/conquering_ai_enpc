@@ -91,7 +91,7 @@ class TestServeurLocal(unittest.TestCase):
         code, texte = http_get_text(f"{self.base}/")
         self.assertEqual(code, 200)
         self.assertIn("<!DOCTYPE html>", texte)
-        self.assertIn("démineur", texte.lower())
+        self.assertIn("minesweeper", texte.lower())
 
     def test_assets_locaux_uniquement(self):
         # W19 : aucun chargement de ressource distante ; le lien GitHub du
@@ -312,6 +312,28 @@ class TestServeurLocal(unittest.TestCase):
         self.assertIn("human", data)
         self.assertIn("solver", data)
         self.assertEqual(data["human_state"], "playing")
+
+    def test_duel_journal(self):
+        # le payload expose le journal du lot en cours : le coup humain puis
+        # la réponse du solveur, en événements allégés (pas de vues complètes)
+        from demineur.server import DuelState
+
+        état = DuelState(seed=5, width=5, height=5, mines=3)
+        self.assertEqual(état.payload()["journal"], [])
+        data = état.human_play({"kind": "reveal", "x": 0, "y": 0})
+        journal = data["journal"]
+        self.assertEqual([e["qui"] for e in journal], ["humain", "solveur"])
+        self.assertEqual(journal[0]["action"]["kind"], "reveal")
+        self.assertIsNone(journal[0]["justification"])
+        self.assertEqual(set(journal[0]["view_after"]), {"state"})
+        self.assertIn(journal[0]["view_after"]["state"], ("playing", "won", "lost"))
+        self.assertIsInstance(journal[1]["justification"], str)
+        self.assertEqual(set(journal[1]["view_after"]), {"state"})
+        # chaque coup humain ouvre un nouveau lot (l'ancien est remplacé)
+        data2 = état.human_play({"kind": "flag", "x": 4, "y": 4})
+        self.assertEqual([e["qui"] for e in data2["journal"]],
+                         ["humain", "solveur"])
+        self.assertEqual(data2["journal"][0]["action"]["kind"], "flag")
 
     def test_duel_humain_perd_solveur_continue_et_mines_revelees(self):
         # l'humain révèle une mine: le duel continue, le solveur finit seul,

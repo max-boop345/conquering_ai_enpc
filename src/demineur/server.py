@@ -100,6 +100,21 @@ class DuelState:
         self.human_runner = GameRunner(self.human)
         self.solver_runner = GameRunner(self.solver_game)
         self._sauvés = set()
+        self._lot: list[dict] = []
+
+    @staticmethod
+    def _léger(qui: str, event) -> dict:
+        """Événement allégé pour le journal duel de l'interface : camp, action,
+        justification, résultat et état après le coup — sans les vues
+        complètes, sinon le payload explose en expert (480 cases par vue)."""
+        return {
+            "qui": qui,
+            "move": event.move,
+            "action": event.action,
+            "justification": event.justification,
+            "result": event.result,
+            "view_after": {"state": event.view_after.get("state")},
+        }
 
     def _archive(self, camp: str) -> None:
         if self.games_dir is None or camp in self._sauvés:
@@ -117,12 +132,15 @@ class DuelState:
 
     def payload(self) -> dict:
         """État complet du duel ; les mines ne sont exposées que pour les
-        grilles terminées (gagnées ou perdues) — jamais en cours (INV1)."""
+        grilles terminées (gagnées ou perdues) — jamais en cours (INV1).
+        ``journal`` : coups du lot en cours (l'humain puis les réponses du
+        solveur), allégés pour l'affichage coup par coup de l'interface."""
         data = {
             "human": self.human.view().to_json(),
             "solver": self.solver_game.view().to_json(),
             "human_state": self.human.state.value,
             "solver_state": self.solver_game.state.value,
+            "journal": self._lot,
         }
         if self.human.state is not GameState.PLAYING and self.human.board is not None:
             data["human_mines"] = [list(m) for m in sorted(self.human.board.mines)]
@@ -154,6 +172,7 @@ class DuelState:
             raise ValueError(str(err)) from err
         if event.result != "ok":
             raise ValueError(event.detail or "coup illégal")
+        self._lot = [self._léger("humain", event)]
         print(f"[duel seed={self.seed}] humain {kind} "
               f"({action.get('x')},{action.get('y')}) → {self.human.state.value}",
               flush=True)
@@ -181,6 +200,7 @@ class DuelState:
         action = self.solver.decide(self.solver_game.view())
         event = self.solver_runner.apply(action, self.solver.last_justification)
         if event.result == "ok":
+            self._lot.append(self._léger("solveur", event))
             print(f"[duel seed={self.seed}] solveur {action} → "
                   f"{self.solver_game.state.value}", flush=True)
             if self.solver_game.state is not GameState.PLAYING:

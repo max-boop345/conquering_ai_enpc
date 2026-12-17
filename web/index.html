@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Démineur local — visualisation</title>
+<title>Local Minesweeper — visualization</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231d2028'/%3E%3Cg fill='none' stroke='%237aa2f7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='5.5'/%3E%3Cpath d='M12 4v2.5M12 17.5v2.5M4 12h2.5M17.5 12h2.5M6.3 6.3l1.8 1.8M17.7 6.3l-1.8 1.8M6.3 17.7l1.8-1.8M17.7 17.7l-1.8-1.8'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,9 +15,10 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-bombe" viewBox="0 0 24 24">
-      <circle cx="10" cy="14" r="6"/>
-      <path d="M14.4 9.6 17 7"/>
-      <path d="M16 4.5 17 3.5M19.5 7 20.5 6M19 4.5l1-1"/>
+      <circle cx="12" cy="12" r="5.5"/>
+      <path d="M12 4v2.5M12 17.5v2.5M4 12h2.5M17.5 12h2.5"/>
+      <path d="M6.3 6.3l1.8 1.8M17.7 6.3l-1.8 1.8M6.3 17.7l1.8-1.8M17.7 17.7l-1.8-1.8"/>
+      <path d="M9.3 10a3.6 3.6 0 0 1 2.5-1.7"/>
     </symbol>
     <symbol id="i-premier" viewBox="0 0 24 24">
       <path d="M6 5v14"/>
@@ -60,19 +62,19 @@
 <header>
   <h1>
     <svg class="icône logo" aria-hidden="true"><use href="#i-bombe"/></svg>
-    Démineur <span class="doux">local</span>
+    <span class="doux">Local</span> Minesweeper
   </h1>
   <nav>
     <button class="tab actif" data-tab="replay">Replay</button>
     <button class="tab" data-tab="benchmarks">Benchmarks</button>
     <button class="tab" data-tab="live">Live</button>
     <button class="tab" data-tab="duel">Duel</button>
-    <button id="btn-demo" class="tab" title="Mode présentation : plein écran + grosses cases (touche F)">
-      <svg class="icône" aria-hidden="true"><use href="#i-plein-écran"/></svg><span id="btn-demo-label">Mode démo</span>
+    <button id="btn-demo" class="tab" title="Presentation mode: fullscreen + big cells (F key)">
+      <svg class="icône" aria-hidden="true"><use href="#i-plein-écran"/></svg><span id="btn-demo-label">Demo mode</span>
     </button>
   </nav>
   <div id="bannière-serveur" class="bannière cache">
-    Serveur local injoignable — lancez <code>demineur serve</code> puis rechargez la page.
+    Local server unreachable — run <code>demineur serve</code>, then reload the page.
   </div>
 </header>
 
@@ -80,7 +82,7 @@
   <!-- ============ Replay (W05, W06, W07, W08, W09) ============ -->
   <section id="replay" class="panneau actif">
     <aside>
-      <h2>Parties loggées</h2>
+      <h2>Logged games</h2>
       <ul id="liste-parties"></ul>
     </aside>
     <div id="replay-contenu">
@@ -88,17 +90,17 @@
            sous-titre et 3 niveaux de CTA. Remplace la ligne d'aide —
            l'auto-sélection de la première partie reste côté JS. -->
       <div id="hero-replay" class="hero">
-        <p class="hero-accroche">démineur · raisonnement visible</p>
-        <h2 class="hero-titre">Un solveur explicable, coup par coup.</h2>
+        <p class="hero-accroche">minesweeper · visible reasoning</p>
+        <h2 class="hero-titre">An explainable solver, move by move.</h2>
         <p class="hero-sous-titre">
-          Chaque coup est justifié par une règle — single-point, énumération
-          CSP, probabilités exactes — puis rejoué sur des parties réellement
-          jouées, avec la probabilité de mine de chaque case cachée.
+          Every move is justified by a rule — single-point, CSP
+          enumeration, exact probabilities — then replayed from real
+          games, with the mine probability of every hidden cell.
         </p>
         <div class="hero-cta">
-          <button id="btn-hero-demo" class="btn-primaire"><svg class="icône" aria-hidden="true"><use href="#i-play"/></svg>Rejouer la démo</button>
-          <button id="btn-hero-benchmarks" class="btn-secondaire">Voir les benchmarks</button>
-          <button id="btn-hero-mode-demo" class="btn-fantôme">Mode démo</button>
+          <button id="btn-hero-demo" class="btn-primaire"><svg class="icône" aria-hidden="true"><use href="#i-play"/></svg>Replay the demo</button>
+          <button id="btn-hero-benchmarks" class="btn-secondaire">See the benchmarks</button>
+          <button id="btn-hero-mode-demo" class="btn-fantôme">Demo mode</button>
         </div>
       </div>
       <div id="replay-grille-wrap">
@@ -106,27 +108,27 @@
         <div id="grille-replay" class="grille"></div>
       </div>
       <div id="replay-controles" class="controles cache">
-        <button id="btn-premier" class="btn-secondaire" title="Revenir au début (Home)"><svg class="icône" aria-hidden="true"><use href="#i-premier"/></svg></button>
-        <button id="btn-prec" class="btn-secondaire" title="Coup précédent (←)"><svg class="icône" aria-hidden="true"><use href="#i-prec"/></svg></button>
-        <button id="btn-suiv" class="btn-secondaire" title="Coup suivant (→)"><svg class="icône" aria-hidden="true"><use href="#i-suiv"/></svg></button>
-        <button id="btn-dernier" class="btn-secondaire" title="Aller à la fin (End)"><svg class="icône" aria-hidden="true"><use href="#i-dernier"/></svg></button>
-        <button id="btn-fatal" class="btn-danger-fantôme"><svg class="icône" aria-hidden="true"><use href="#i-croix"/></svg>coup fatal</button>
-        <label>vitesse <input id="vitesse" type="range" min="0" max="10" value="4"></label>
-        <button id="btn-auto" class="btn-primaire">lecture auto</button>
+        <button id="btn-premier" class="btn-secondaire" title="Back to start (Home)"><svg class="icône" aria-hidden="true"><use href="#i-premier"/></svg></button>
+        <button id="btn-prec" class="btn-secondaire" title="Previous move (←)"><svg class="icône" aria-hidden="true"><use href="#i-prec"/></svg></button>
+        <button id="btn-suiv" class="btn-secondaire" title="Next move (→)"><svg class="icône" aria-hidden="true"><use href="#i-suiv"/></svg></button>
+        <button id="btn-dernier" class="btn-secondaire" title="Jump to the end (End)"><svg class="icône" aria-hidden="true"><use href="#i-dernier"/></svg></button>
+        <button id="btn-fatal" class="btn-danger-fantôme"><svg class="icône" aria-hidden="true"><use href="#i-croix"/></svg>fatal move</button>
+        <label>speed <input id="vitesse" type="range" min="0" max="10" value="4"></label>
+        <button id="btn-auto" class="btn-primaire">auto play</button>
         <span id="compteur-coups"></span>
-        <span class="aide">Raccourcis : ←/→ coup préc./suiv. · espace lecture auto · Home/End début/fin · G coup fatal · H heatmap · C frontières · F mode démo plein écran</span>
+        <span class="aide">Shortcuts: ←/→ prev/next move · space auto play · Home/End start/finish · G fatal move · H heatmap · C borders · F demo fullscreen</span>
       </div>
       <div id="replay-options" class="controles cache">
-        <label><input type="checkbox" id="opt-heatmap"> heatmap des probabilités</label>
-        <label><input type="checkbox" id="opt-csp"> frontière et déductions CSP</label>
-        <label><input type="checkbox" id="opt-daltonien"> palette daltonien (heatmap bleu → jaune)</label>
+        <label><input type="checkbox" id="opt-heatmap"> probability heatmap</label>
+        <label><input type="checkbox" id="opt-csp"> CSP border &amp; deductions</label>
+        <label><input type="checkbox" id="opt-daltonien"> colorblind palette (blue → yellow heatmap)</label>
         <p class="légende">
-          <span class="pastille sure"></span> coup sûr
-          <span class="pastille mine"></span> mine certaine
-          <span class="pastille frontière"></span> frontière active
-          — heatmap : <span class="pastille h-low"></span> ≤ 10 %
+          <span class="pastille sure"></span> safe move
+          <span class="pastille mine"></span> certain mine
+          <span class="pastille frontière"></span> active border
+          — heatmap: <span class="pastille h-low"></span> ≤ 10 %
           <span class="pastille h-mid"></span> ≤ 35 %
-          <span class="pastille h-high"></span> au-delà — % affiché, hachures sur le cran risqué
+          <span class="pastille h-high"></span> beyond — % shown, hatching on the risky tier
         </p>
       </div>
     </div>
@@ -134,106 +136,117 @@
 
   <!-- ============ Benchmarks (W10) ============ -->
   <section id="benchmarks" class="panneau">
-    <h2>Benchmarks — win-rate par solveur</h2>
-    <p class="sous-titre">Mêmes graines pour tous les solveurs sur chaque difficulté :
-      random l'étalon de pure chance, rule la technique la plus courante,
-      classic le solveur complet.</p>
+    <h2>Benchmarks — win-rate by solver</h2>
+    <p class="sous-titre">Same seeds for every solver on each difficulty:
+      random is the pure-chance baseline, rule the most common technique,
+      classic the complete solver.</p>
     <div id="benchmarks-contenu">
-      <div class="état-vide"><svg class="icône" aria-hidden="true"><use href="#i-info"/></svg><p>Chargement des benchmarks…</p></div>
+      <div class="état-vide"><svg class="icône" aria-hidden="true"><use href="#i-info"/></svg><p>Loading benchmarks…</p></div>
     </div>
 
     <article class="stratégies">
-      <h3>Les stratégies comparées</h3>
+      <h3>The compared strategies</h3>
       <p>
-        <strong>random</strong> — l'étalon bas : il révèle une case cachée au
-        hasard, sans aucun raisonnement. Son win-rate quasi nul mesure ce qu'un
-        joueur gagnerait par pure chance.
+        <strong>random</strong> — the floor baseline: it reveals a hidden
+        cell at random, without any reasoning. Its near-zero win-rate
+        measures what a player would win by pure chance.
       </p>
       <p>
-        <strong>rule</strong> — la règle « single-point » uniquement : une case
-        révélée dont toutes les mines voisines sont déjà trouvées rend ses
-        autres voisines sûres (et réciproquement, si le compte restant égale le
-        nombre de voisines cachées, ce sont toutes des mines). Quand cette règle
-        ne suffit plus, il devine au hasard. C'est le niveau d'un joueur humain
-        appliquant la technique la plus courante.
+        <strong>rule</strong> — the "single-point" rule only: a revealed
+        cell whose mine neighbors are all found makes its other neighbors
+        safe (and conversely, if the remaining count equals the number of
+        hidden neighbors, they are all mines). When this rule runs out, it
+        guesses at random. This is the level of a human player applying
+        the most common technique.
       </p>
       <p>
-        <strong>classic</strong> — le solveur complet, 100% déterministe :
+        <strong>classic</strong> — the complete solver, 100% deterministic:
       </p>
       <ul>
-        <li><strong>règles locales</strong> (single-point, sous-ensembles 1-2-1
-          et 1-2-2-1, propagation des mines connues) ;</li>
-        <li><strong>CSP exact</strong> : les cases frontière sont regroupées en
-          composantes dont toutes les configurations de mines sont énumérées —
-          une case minée dans toutes les solutions est une mine certaine, une
-          case minée dans aucune est un coup sûr ;</li>
-        <li><strong>probabilités exactes</strong> : quand aucune certitude
-          n'existe, la probabilité de mine de chaque case est calculée par
-          combinatoire (frontière + cases inconnues), et le solveur révèle la
-          case la moins risquée ;</li>
-        <li><strong>comptage global</strong> : le nombre total de mines
-          restantes peut prouver des coups sûrs hors de la frontière.</li>
+        <li><strong>local rules</strong> (single-point, 1-2-1 and 1-2-2-1
+          subset patterns, propagation of known mines);</li>
+        <li><strong>exact CSP</strong>: border cells are grouped into
+          components whose mine configurations are all enumerated — a cell
+          mined in every solution is a certain mine, mined in none it is a
+          safe move;</li>
+        <li><strong>exact probabilities</strong>: when no certainty exists,
+          the mine probability of each cell is computed by combinatorics
+          (border + unknown cells), and the solver reveals the least risky
+          cell;</li>
+        <li><strong>global counting</strong>: the total number of remaining
+          mines can prove safe moves off the border.</li>
       </ul>
       <p>
-        Détail des règles et preuves : <code>docs/classic_solver.md</code>.
-        Les parties perdues en beginner le sont presque toujours sur des
-        devinettes forcées (50/50) impossibles à éviter.
+        Rule details and proofs: <code>docs/classic_solver.md</code>.
+        Beginner losses almost always come down to forced guesses (50/50)
+        that cannot be avoided.
       </p>
     </article>
   </section>
 
   <!-- ============ Live (W13) ============ -->
   <section id="live" class="panneau">
-    <h2>Partie en direct — solveur classique</h2>
-    <p class="sous-titre">Le solveur joue coup par coup sur la grille de votre
-      choix. Chaque coup est expliqué dans le journal, à droite : les coups
-      joués restent affichés et descendent au fil de la partie.</p>
+    <h2>Live game — classic solver</h2>
+    <p class="sous-titre">The solver plays move by move on the grid of your
+      choice. Every move is explained in the journal on the right: played
+      moves stay displayed and drift down as the game goes on.</p>
     <div class="controles">
       <label>seed <input id="live-seed" type="number" value="42"></label>
-      <label>largeur <input id="live-w" type="number" value="9" min="2" max="40"></label>
-      <label>hauteur <input id="live-h" type="number" value="9" min="2" max="30"></label>
-      <label>mines <input id="live-mines" type="number" value="10" min="1"></label>
-      <button id="btn-live-new" class="btn-primaire">nouvelle partie</button>
-      <button id="btn-live-step" class="btn-secondaire">un coup</button>
-      <button id="btn-live-auto" class="btn-secondaire">lecture auto</button>
+      <div class="niveaux" id="live-niveaux">
+        <button type="button" class="niveau actif" data-niveau="beginner" data-w="9" data-h="9" data-mines="10" title="9×9, 10 mines">beginner 9×9</button>
+        <button type="button" class="niveau" data-niveau="intermediate" data-w="16" data-h="16" data-mines="40" title="16×16, 40 mines">intermediate 16×16</button>
+        <button type="button" class="niveau" data-niveau="expert" data-w="30" data-h="16" data-mines="99" title="30×16, 99 mines">expert 30×16</button>
+      </div>
+      <button id="btn-live-new" class="btn-primaire">new game</button>
+      <button id="btn-live-step" class="btn-secondaire">one move</button>
+      <button id="btn-live-auto" class="btn-secondaire">auto play</button>
       <span id="live-etat"></span>
     </div>
     <div class="ligne">
       <div>
-        <h3>Plateau</h3>
+        <h3>Board</h3>
         <div id="grille-live" class="grille"></div>
       </div>
       <div id="live-journal">
-        <h3>Coups du solveur <span id="live-historique-taille" class="aide"></span></h3>
-        <p class="aide">Journal coup par coup — le plus récent en haut, les
-          précédents descendent et restent affichés.</p>
-        <div id="live-historique"></div>
+        <h3>Solver moves <span id="live-historique-taille" class="aide"></span></h3>
+        <p class="aide">Move-by-move journal — most recent on top,
+          previous ones drift down and stay displayed.</p>
+        <div id="live-historique" class="journal-coups"></div>
       </div>
     </div>
   </section>
 
   <!-- ============ Duel (W14) ============ -->
   <section id="duel" class="panneau">
-    <h2>Duel — vous contre le solveur (même seed)</h2>
-    <p class="sous-titre">La même grille pour deux joueurs : vos réflexes
-      contre les règles du solveur.</p>
+    <h2>Duel — you against the solver (same seed)</h2>
+    <p class="sous-titre">The same grid for two players: your reflexes
+      against the solver's rules. Every move by both sides is explained in
+      the journal on the right.</p>
     <div class="controles">
       <label>seed <input id="duel-seed" type="number" value="7"></label>
-      <label>largeur <input id="duel-w" type="number" value="9" min="2" max="40"></label>
-      <label>hauteur <input id="duel-h" type="number" value="9" min="2" max="30"></label>
-      <label>mines <input id="duel-mines" type="number" value="10" min="1"></label>
-      <button id="btn-duel-new" class="btn-primaire">nouveau duel</button>
+      <div class="niveaux" id="duel-niveaux">
+        <button type="button" class="niveau actif" data-niveau="beginner" data-w="9" data-h="9" data-mines="10" title="9×9, 10 mines">beginner 9×9</button>
+        <button type="button" class="niveau" data-niveau="intermediate" data-w="16" data-h="16" data-mines="40" title="16×16, 40 mines">intermediate 16×16</button>
+        <button type="button" class="niveau" data-niveau="expert" data-w="30" data-h="16" data-mines="99" title="30×16, 99 mines">expert 30×16</button>
+      </div>
+      <button id="btn-duel-new" class="btn-primaire">new duel</button>
       <span id="duel-etat"></span>
     </div>
-    <p class="aide">Clic gauche : révéler. Clic droit : drapeau.</p>
+    <p class="aide">Left click: reveal. Right click: flag.</p>
     <div class="ligne">
       <div>
-        <h3>Votre plateau</h3>
+        <h3>Your board</h3>
         <div id="grille-duel-humain" class="grille interactive"></div>
       </div>
       <div>
-        <h3>Solveur classique</h3>
+        <h3>Classic solver</h3>
         <div id="grille-duel-solveur" class="grille"></div>
+      </div>
+      <div id="duel-journal">
+        <h3>Moves played <span id="duel-historique-taille" class="aide"></span></h3>
+        <p class="aide">Journal of both sides — you and the solver, most
+          recent on top, previous ones drift down and stay displayed.</p>
+        <div id="duel-historique" class="journal-coups"></div>
       </div>
     </div>
   </section>
@@ -241,11 +254,11 @@
 
 <footer>
   <p>
-    <a href="https://github.com/max-boop345/conquering_ai_enpc">Repo GitHub</a>
-    — par Maxime Novo Frelicot et Joris Saint-Genes
+    <a href="https://github.com/max-boop345/conquering_ai_enpc">GitHub repo</a>
+    — by Maxime Novo Frelicot and Joris Saint-Genes
   </p>
   <p class="note-locale-p">
-    <svg class="icône" aria-hidden="true"><use href="#i-info"/></svg><span id="note-locale">100% local — aucune ressource distante chargée. Serveur limité à 127.0.0.1.</span>
+    <svg class="icône" aria-hidden="true"><use href="#i-info"/></svg><span id="note-locale">100% local — no remote resource loaded. Server bound to 127.0.0.1.</span>
   </p>
 </footer>
 

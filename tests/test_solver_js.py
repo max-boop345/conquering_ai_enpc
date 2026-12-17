@@ -414,7 +414,7 @@ class TestRevueQualitéJS(unittest.TestCase):
             "const S = " + SOLVER + ";\n"
             "const d = new S.SolveurClassique().décider(@fixture:vue);\n"
             "console.log(d.action.kind,"
-            "            d.justification.indexOf('R17: guess uniforme') === 0);",
+            "            d.justification.indexOf('R17: uniform guess') === 0);",
             {"vue": fixture},
         )
         self.assertIn("reveal true", sortie)
@@ -431,8 +431,8 @@ class TestRevueQualitéJS(unittest.TestCase):
             "const d = new S.SolveurClassique().décider(@fixture:vue);\n"
             "console.log(Object.keys(r.safe).length +"
             "                Object.keys(r.mines).length, d.action.kind,"
-            "            d.action.reason.indexOf('configuration impossible') >= 0,"
-            "            d.justification.indexOf('R12: configuration impossible')"
+            "            d.action.reason.indexOf('impossible configuration') >= 0,"
+            "            d.justification.indexOf('R12: impossible configuration')"
             "                === 0);",
             {"vue": fixture},
         )

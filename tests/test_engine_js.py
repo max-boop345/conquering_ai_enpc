@@ -140,8 +140,8 @@ class TestMoteurReveal(unittest.TestCase):
             "});\n"
             "jeu.drapeau(4, 4);\n"
             "try { jeu.révéler(4, 4); } catch (e) { erreurs.push(e.message); }\n"
-            "console.log(erreurs.length, erreurs[0].indexOf('déjà révélée') >= 0,\n"
-            "            erreurs[2].indexOf('drapeau') >= 0);"
+            "console.log(erreurs.length, erreurs[0].indexOf('already revealed') >= 0,\n"
+            "            erreurs[2].indexOf('flagged') >= 0);"
         ))
         self.assertIn("3 true true", sortie)
 

@@ -48,7 +48,7 @@ def _réduis(contraintes: list[Constraint], connues: frozenset[Pos]) -> list[Con
         if cells and count > 0:
             réduites.append(Constraint(cells, count))
         elif cells and count < 0:
-            raise ValueError(f"contrainte impossible: {count} mines pour {cells}")
+            raise ValueError(f"impossible constraint: {count} mines for {cells}")
     return réduites
 
 
@@ -125,21 +125,21 @@ def analyze_from(
                 toujours, jamais = classify(sous_cellules, sous_sols)
                 for pos in jamais:
                     analyse.safe.setdefault(
-                        pos, f"R17: sous-contrainte ({len(sous_sols)} solutions) → {pos} sûr"
+                        pos, f"R17: sub-constraint ({len(sous_sols)} solutions) → {pos} safe"
                     )
                 for pos in toujours:
                     analyse.mines.setdefault(
-                        pos, f"R17: sous-contrainte ({len(sous_sols)} solutions) → {pos} mine"
+                        pos, f"R17: sub-constraint ({len(sous_sols)} solutions) → {pos} mine"
                     )
             continue
         toujours, jamais = classify(cellules, solutions)
         for pos in jamais:
             analyse.safe.setdefault(
-                pos, f"R06: jamais-mine ({len(solutions)} solutions) → {pos} sûr"
+                pos, f"R06: never-mine ({len(solutions)} solutions) → {pos} safe"
             )
         for pos in toujours:
             analyse.mines.setdefault(
-                pos, f"R06: toujours-mine ({len(solutions)} solutions) → {pos} mine"
+                pos, f"R06: always-mine ({len(solutions)} solutions) → {pos} mine"
             )
         comps_data.append((cellules, solutions))
 
@@ -193,12 +193,12 @@ class ClassicSolver(Solver):
     def decide(self, view: GameView) -> Action:
         self.last_justification = None
         if view.state is not GameState.PLAYING:
-            self.last_justification = "partie déjà terminée"
-            return GiveUp("partie déjà terminée")
+            self.last_justification = "game already over"
+            return GiveUp("game already over")
         cachées = [pos for pos in view.hidden_cells() if not view.is_flagged(pos)]
         if not cachées:
-            self.last_justification = "aucune case cachée disponible"
-            return GiveUp("aucune case cachée disponible")
+            self.last_justification = "no hidden cell available"
+            return GiveUp("no hidden cell available")
         try:
             # R18 : phase règles d'abord (rapide) ; le CSP et les probabilités
             # exactes ne sont calculés que si les règles n'ont rien déduit.
@@ -212,14 +212,14 @@ class ClassicSolver(Solver):
                 if a.exact:
                     for pos in cachées:
                         if pos not in a.safe and a.probabilities.get(pos, 1.0) < 1e-9:
-                            a.safe[pos] = f"R07: comptage global p=0 → {pos} sûr"
+                            a.safe[pos] = f"R07: global count p=0 → {pos} safe"
                 sûr = {p: j for p, j in a.safe.items() if not view.is_flagged(p)}
                 mines = {p: j for p, j in a.mines.items() if not view.is_flagged(p)}
             else:
                 a = None
         except (ValueError, ConfigurationImpossible) as err:
             # R12 : fail-fast explicite — bug moteur ou vue corrompue
-            self.last_justification = f"R12: configuration impossible — {err}"
+            self.last_justification = f"R12: impossible configuration — {err}"
             return GiveUp(f"configuration impossible: {err}")
 
         # R08 : coup sûr en priorité — cascade potentielle maximale
@@ -249,6 +249,6 @@ class ClassicSolver(Solver):
         self.last_justification = (
             f"R07: guess p={p:.3f} → {pos}"
             if exact
-            else f"R17: guess uniforme p={p:.3f} → {pos}"
+            else f"R17: uniform guess p={p:.3f} → {pos}"
         )
         return Reveal(*pos)

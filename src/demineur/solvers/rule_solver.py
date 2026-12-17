@@ -28,7 +28,7 @@ def single_point(view: GameView):
         restantes = n - drapeaux
         if restantes == 0 and cachées:
             cible = cachées[0]
-            return Reveal(*cible), f"R02: single-point → {cible} sûr"
+            return Reveal(*cible), f"R02: single-point → {cible} safe"
         if restantes == len(cachées) and cachées:
             cible = cachées[0]
             return Flag(*cible), f"R02: single-point → {cible} mine"
@@ -64,8 +64,8 @@ class RuleSolver(Solver):
             pos for pos in view.hidden_cells() if not view.is_flagged(pos)
         )
         if not candidates:
-            self.last_justification = "aucune case cachée disponible"
-            return GiveUp("aucune case cachée disponible")
+            self.last_justification = "no hidden cell available"
+            return GiveUp("no hidden cell available")
         pos = self._rng.choice(candidates)
-        self.last_justification = "aucune règle applicable → guess aléatoire"
+        self.last_justification = "no applicable rule → random guess"
         return Reveal(*pos)
